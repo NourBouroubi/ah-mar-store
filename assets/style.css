@@ -43,8 +43,8 @@ main { flex: 1; }
   border-bottom: 1px solid var(--line);
 }
 .top .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
-.brand img { width: 36px; height: 36px; }
+.brand { flex: none; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
+.brand img { width: 36px; height: 36px; flex: none; }
 .brand small { display: block; font-weight: 500; font-size: .72rem; color: var(--ink-3); line-height: 1; }
 .top .spacer { flex: 1; }
 .user-chip {
@@ -260,6 +260,15 @@ main { flex: 1; }
 
 /* ---------------- live ---------------- */
 .nav-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--red); padding: 6px 10px; border-radius: 999px; }
+.nav-live[hidden] { display: none; }
+/* Two live links leave no room for names on a phone. */
+@media (max-width: 520px) {
+  .top:has(#nav-quiz:not([hidden])) .brand div,
+  .top:has(#nav-quiz:not([hidden])) .user-chip span:not(.avatar) { display: none; }
+  .top:has(#nav-quiz:not([hidden])) .nav-live { padding: 6px 2px; gap: 4px; }
+  .top:has(#nav-quiz:not([hidden])) .wrap { gap: 8px; }
+  .top:has(#nav-quiz:not([hidden])) .lang-pick select { padding-inline: 8px 4px; }
+}
 .nav-live i, .live-tag i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
 .nav-live.on i, .live-tag.on i { animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .25; } }
@@ -328,3 +337,9 @@ main { flex: 1; }
 .paper-link img { width: 34px; height: auto; border-radius: 2px; }
 .paper-link b { display: block; font-size: .95rem; }
 .paper-link small { color: #b9afa3; font-size: .82rem; }
+
+/* The smallest phones: everything in the header still fits. */
+@media (max-width: 350px) {
+  .top .wrap, .top:has(#nav-quiz:not([hidden])) .wrap { gap: 5px; padding-inline: 8px; }
+  .top .lang-pick select { max-width: 74px; }
+}

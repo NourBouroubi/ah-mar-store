@@ -2,7 +2,7 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic } from "/assets/i18n.js?v=20261109f";
+import { t, lang, LANGS, setLang, applyStatic } from "/assets/i18n.js?v=20261224a";
 export { t, lang };
 
 export const CFG = {
@@ -257,6 +257,7 @@ export async function mountLayout() {
     top.innerHTML = `<div class="wrap">
       <a class="brand" href="/"><img src="/assets/logo-192.png" alt="" width="36" height="36"><div>${lang === "ar" ? "أحمر" : "Ahmar"}<small>${t("store")}</small></div></a>
       <div class="spacer"></div>
+      <a class="nav-live" id="nav-quiz" href="/quiz.html" hidden><i></i>${t("quiz")}</a>
       <a class="nav-live" id="nav-live" href="/live.html"><i></i>${t("live")}</a>
       <label class="lang-pick"><span class="sr">Language</span>
         <select id="lang" aria-label="Language">${Object.entries(LANGS).map(([c, n]) => `<option value="${c}" ${c === lang ? "selected" : ""}>${n}</option>`).join("")}</select>
@@ -268,6 +269,13 @@ export async function mountLayout() {
     api(`/databases/${CFG.db}/collections/live_streams/documents`, {
       query: { queries: [q("equal", "status", ["live"]), JSON.stringify({ method: "limit", values: [1] })] },
     }).then((r) => { if (r.total > 0) document.getElementById("nav-live")?.classList.add("on"); }).catch(() => {});
+    // The contest appears in the header only while one is on air or announced.
+    fetch(CFG.endpoint.replace(/\/v1$/, "/quiz/now")).then((r) => (r.ok ? r.json() : null)).then((n) => {
+      if (!n?.live && !n?.next) return;
+      const a = document.getElementById("nav-quiz");
+      a.hidden = false;
+      a.classList.toggle("on", !!n.live);
+    }).catch(() => {});
     getUser().then((user) => {
       if (!user) return;
       const nav = document.getElementById("nav-user");

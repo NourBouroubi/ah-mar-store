@@ -28,6 +28,8 @@ export function setLang(code) {
 
 const D = {
   // ---- layout ----
+  quiz: { ar: "المسابقة", fr: "Quiz", en: "Quiz" },
+  quizPoints: { ar: "نقاطي في المسابقة", fr: "Mes points du quiz", en: "My quiz points" },
   store: { ar: "المتجر", fr: "Boutique", en: "Store" },
   signIn: { ar: "تسجيل الدخول", fr: "Se connecter", en: "Sign in" },
   myAccount: { ar: "حسابي", fr: "Mon compte", en: "My account" },

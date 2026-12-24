@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/style.css?v=20261109f">
+  <link rel="stylesheet" href="/assets/style.css?v=20261224a">
 </head>
 <body>
   <header id="top"></header>
@@ -20,7 +20,7 @@
   <footer id="foot"></footer>
 
   <script type="module">
-    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, sendEmailCode, verifyEmailCode, signOut, coverUrl, openInAppUrl, bookUrl, esc, toast, ICON, t } from "/assets/app.js?v=20261109f";
+    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, sendEmailCode, verifyEmailCode, signOut, coverUrl, openInAppUrl, bookUrl, esc, toast, ICON, t } from "/assets/app.js?v=20261224a";
 
     const main = document.getElementById("main");
     const params = new URLSearchParams(location.search);
@@ -112,6 +112,7 @@
       main.innerHTML = `<div class="lib-head">
           <div><h1>${t("myLibrary")}</h1><div class="muted">${esc(user.email || user.name || "")}</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-ghost btn-sm" href="/quiz.html">${t("quizPoints")}</a>
             <a class="btn btn-green btn-sm" href="${openInAppUrl()}">${ICON.phone}${t("openApp")}</a>
             <button class="btn btn-ghost btn-sm" id="out">${t("signOut")}</button>
           </div>
