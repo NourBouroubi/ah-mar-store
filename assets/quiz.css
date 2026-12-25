@@ -103,6 +103,53 @@ body.in-studio { overflow: hidden; }
 .studio .s-fall .s-next { font-weight: 600; }
 .fell .s-body { padding-bottom: calc(10px + env(safe-area-inset-bottom)); } .studio #s-seen { text-align: center; flex: none; }
 
+/* Men against women: green rind and red strawberry on the dark of the seeds. */
+.dark .s-stage { background: var(--seed); } .dark .q-ribbon.hot { color: var(--flesh); }
+.duo { display: flex; gap: 6px; color: var(--page); text-align: center; }
+.duo > div { flex: 1 1 0; min-width: 0; border-radius: 12px; background: var(--rind); transition: opacity .3s; } .duo > .w { background: var(--flesh); }
+.duo > .lost { opacity: .45; }
+.duo b { display: block; font-variant-numeric: tabular-nums; } .duo span { font-weight: 700; }
+.crowds > div { min-width: 92px; padding: 6px 12px; transition: flex-grow .5s cubic-bezier(.2, .8, .2, 1); } .crowds b { font-size: 1.6rem; line-height: 1.25; } .crowds span { display: block; font-size: .92rem; line-height: 1.4; }
+.lamps { margin-top: 10px; } .lamps > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; padding: 6px 12px; }
+.lamps i { display: flex; gap: 7px; font-style: normal; } .lamps .seed { color: var(--rind-deep); transform: scale(.8); transition: transform .25s, color .25s; } .lamps .w .seed { color: var(--flesh-deep); } .duo.lamps .seed.lit { color: var(--page); transform: none; }
+.score > div { padding: 4px 8px 8px; } .score b { font-size: 3.4rem; line-height: 1.15; } .score span { display: block; line-height: 1.4; }
+.d-told { margin-bottom: 14px; text-align: center; } .d-told strong { display: block; font-size: 1.6rem; line-height: 1.4; margin-top: 8px; }
+.s-body:not(.ask) > .d-told .duo.score { background: var(--seed); border-radius: 18px; padding: 6px; }
+.fives { text-align: start; align-items: stretch; margin-top: 16px; }
+.fives > div { display: flex; flex-direction: column; overflow: hidden; }
+.fives header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--rind-deep); font-size: 1.15rem; } .fives .w header { background: var(--flesh-deep); } .fives header b { font-size: 1.7rem; line-height: 1.2; }
+.fives ol { list-style: none; margin: 0; padding: 6px 14px; flex: 1; }
+.fives li { display: flex; align-items: center; gap: 8px; min-height: 40px; animation: scene .4s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--d); }
+.fives li span { flex: 1; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; } .fives li em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+[dir="ltr"] .fives li span { text-align: left; }
+.fives .mine { margin: 0 -8px; padding: 0 8px; border-radius: 8px; background: var(--page); color: var(--seed); }
+.fives footer { padding: 6px 14px 10px; font-weight: 600; font-size: .95rem; }
+.s-duel { margin: auto 0; text-align: center; } .studio .s-duel h1 { font-size: 1.8rem; line-height: 1.4; } .s-duel .you { font-weight: 700; font-size: 1.2rem; }
+.champ { display: inline-flex; align-items: center; gap: 14px; margin-top: 12px; padding: 10px 20px 12px; border-radius: 14px; background: var(--page); color: var(--seed); text-align: start; animation: land .48s cubic-bezier(.2, 1.5, .4, 1); }
+.champ span { display: block; font-weight: 700; color: var(--rind); } .champ.w span { color: var(--flesh); }
+.studio .champ strong { margin: 0; font-size: 1.6rem; line-height: 1.35; overflow-wrap: anywhere; }
+.s-pick { margin: auto 0; text-align: center; } .studio .s-pick h1 { font-size: 2rem; line-height: 1.4; }
+.pick { display: flex; gap: 10px; margin: 20px 0 26px; }
+.studio .pick button { flex: 1; min-height: clamp(96px, 20svh, 150px); border: 0; border-radius: 14px; background: var(--rind); box-shadow: 0 6px 0 var(--rind-deep); color: var(--page); font-size: 1.9rem; font-weight: 700; transition: transform .09s, box-shadow .09s; }
+.studio .pick .w { background: var(--flesh); box-shadow: 0 6px 0 var(--flesh-deep); } .studio .pick button:active { transform: translateY(6px); box-shadow: none; }
+.pick-late { margin-bottom: 14px; padding: 10px 12px; border-radius: 14px; background: var(--seed); text-align: center; } .pick-late p { font-weight: 700; } .pick-late .pick { margin: 8px 0 6px; } .studio .pick-late .pick button { min-height: 52px; font-size: 1.15rem; }
+.s-sides { margin-top: 16px; padding: 6px; border-radius: 18px; background: var(--seed); } .studio .s-sides p { display: flex; justify-content: center; align-items: center; gap: 10px; font-weight: 600; }
+.studio .s-sides button { min-height: 44px; padding: 0 6px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
+.s-board u { position: relative; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--page); background: var(--rind); } .s-board u.w { background: var(--flesh); } .s-board .first u { border-color: var(--seed); }
+
+/* The watermelon against the strawberry, in their ring. */
+.a-slot { overflow: hidden; } .arena { display: block; width: 100%; height: 100%; }
+.a-slot.big { height: clamp(170px, 36svh, 300px); margin: 8px -16px; }
+.ask .a-slot { flex: 1 1 0; min-height: 0; max-height: 170px; margin: 0 -16px; }
+.score.clash { position: relative; justify-content: space-between; margin: 0 -16px; padding: 0 12px; } .score.clash > .a-slot { flex: none; order: 2; width: 100%; height: clamp(130px, 23svh, 190px); margin-inline: -100%; background: none; pointer-events: none; z-index: 1; }
+.score.clash > .m, .score.clash > .w { position: relative; z-index: 2; flex: 0 0 70px; align-self: flex-start; } .score.clash > .w { order: 3; } .score.clash b { font-size: 2.5rem; }
+.score.clash b { animation: scene .4s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--wait, 0ms); } .score.clash .lost { animation: yield .4s backwards; animation-delay: var(--wait, 0ms); } @keyframes yield { from { opacity: 1; } }
+@supports (color: color-mix(in srgb, red, blue)) { .score.clash .lost { --side: var(--rind); opacity: 1; background: color-mix(in srgb, var(--side) 45%, var(--seed)); color: color-mix(in srgb, var(--page) 45%, var(--seed)); animation-name: yield-solid; } .score.clash .w.lost { --side: var(--flesh); } @keyframes yield-solid { from { background: var(--side); color: var(--page); } } }
+.d-say { animation: scene .4s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--wait, 0ms); }
+.fruit { width: 34px; height: 34px; flex: none; } .fives .fruit, .pick .fruit { border-radius: 50%; background: var(--page); } .fives header { gap: 8px; } .fives header span { flex: 1; } .champ .fruit { width: 64px; height: 64px; }
+.studio .pick button { display: grid; justify-items: center; align-content: center; gap: 4px; line-height: 1.3; } .pick .fruit { width: 72px; height: 72px; padding: 4px; } .pick-late .fruit { display: none; }
+.studio.dark .key.picked { box-shadow: inset 0 0 0 3px var(--page); }
+
 .r-told .slice { width: 74px; height: 74px; } .r-told .slice .o { display: none; }
 .studio .s-share { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; font-weight: 700; }
 .studio .r-told .s-share { color: var(--rind-deep); margin-bottom: -8px; }
@@ -216,6 +263,6 @@ body.in-studio { overflow: hidden; }
 .hub-list span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hub-list .p { font-weight: 700; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .studio *, .hub-hero * { animation: none !important; transition: none !important; } }
-@media (max-height: 700px) { .key { min-height: 48px; margin-bottom: 9px; } .studio .q-opts .key { font-size: 1rem; } .q-opts { padding-top: 8px; } }
+@media (max-height: 700px) { .studio .s-pick h1 { font-size: 1.6rem; } .pick { margin: 12px 0 14px; } .studio .pick button { min-height: 76px; font-size: 1.35rem; } .pick .fruit { width: 46px; height: 46px; } .studio .s-duel h1 { font-size: 1.5rem; } .fives { margin-top: 8px; } .fives li { min-height: 30px; } .fives header { padding-block: 4px; } .fives footer { padding-block: 2px 6px; } .key { min-height: 48px; margin-bottom: 9px; } .studio .q-opts .key { font-size: 1rem; } .q-opts { padding-top: 8px; } }
 @media (max-height: 600px) { .s-fall .slice { width: 84px; height: 84px; } .studio .s-fall h2 { font-size: 1.7rem; margin-top: 4px; } .studio .s-fall .tally { margin: 10px 0; } .tally.big div { padding: 5px 4px; } .tally.big b { font-size: 1.8rem; } .studio .q-opts .key { min-height: 44px; padding-block: 5px; margin-bottom: 8px; line-height: 1.3; } .studio .q-opts .j-key { margin-bottom: 12px; } .q-ribbon { height: 80px; } .q-opts { padding-top: 4px; } .s-body.ask { padding-bottom: 4px; } }
 @media (hover: hover) { .key:hover:not([disabled]):not(.picked) { background: #fffaf0; } .studio button, .key { cursor: pointer; } }

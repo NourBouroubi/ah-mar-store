@@ -8,6 +8,8 @@
 // a reload or a dropped connection lands exactly where everyone else is.
 
 import { CFG, api, getUser, coverUrl, openInAppUrl, signInWithGoogle, esc, toast, ICON, t, lang } from "/assets/app.js?v=20261224a";
+import { crowds, lamps, score, clashScore, fives, championSide } from "/assets/duel.js?v=20261225e";
+import { Arena, fruit, loadSounds, playSound } from "/assets/arena.js?v=20261225e";
 
 const BASE = CFG.endpoint.replace(/\/v1$/, "/quiz");
 const STREAM_SDK = "/assets/vendor/stream-video-client-1.61.1.js";
@@ -67,6 +69,39 @@ const L = {
   cardIn: ["في «{n}»", "à « {n} »", "in “{n}”"],
   cardApp: ["تطبيق أحمر", "L'application Ahmar", "The Ahmar app"],
   cardBook: ["رواية ياش", "Le roman Yash", "Yash, the novel"],
+  pickTitle: ["اختر فريقك", "Choisissez votre équipe", "Pick your side"],
+  pickWhy: ["أفضل خمسة رجال يواجهون أفضل خمس نساء، ومن يفوز ينقذ جماعته.", "Les cinq meilleurs hommes affrontent les cinq meilleures femmes, et le vainqueur sauve les siens.", "The five best men meet the five best women, and the winners save their own."],
+  man: ["رجل", "Homme", "Man"],
+  woman: ["امرأة", "Femme", "Woman"],
+  men: ["الرجال", "Hommes", "Men"],
+  women: ["النساء", "Femmes", "Women"],
+  mySide_m: ["أنت مع الرجال", "Vous êtes avec les hommes", "You are with the men"],
+  mySide_w: ["أنتِ مع النساء", "Vous êtes avec les femmes", "You are with the women"],
+  change: ["تغيير", "Changer", "Change"],
+  rescue: ["مواجهة الإنقاذ", "Le duel de sauvetage", "The rescue"],
+  final: ["المواجهة النهائية", "Le duel final", "The final"],
+  rescueWhy: ["الفريق الأكثر صواباً يعيد من خرج من جماعته.", "L'équipe qui a le plus de bonnes réponses ramène ses éliminés.", "The side with more right answers brings its own back."],
+  finalWhy: ["الفريق الأكثر صواباً يفوز بالسهرة، وأفضل لاعبيه هو البطل.", "L'équipe qui a le plus de bonnes réponses gagne la soirée, et son meilleur joueur est le champion.", "The side with more right answers wins the evening, and its best player is the champion."],
+  out_m: ["المقصيون: {n}", "Éliminés : {n}", "Out: {n}"],
+  out_w: ["المقصيات: {n}", "Éliminées : {n}", "Out: {n}"],
+  youFight: ["أنت تمثّل فريقك!", "Vous représentez votre équipe !", "You stand for your side!"],
+  cheer: ["يجيب ممثلو الفريقين فقط.", "Seuls les représentants répondent.", "Only the two fives answer."],
+  rescueQ: ["سؤال الإنقاذ", "Question de sauvetage", "The rescue question"],
+  rescueQ2: ["سؤال الإنقاذ الثاني", "Deuxième question de sauvetage", "The second rescue question"],
+  rescued_m: ["الرجال أنقذوا جماعتهم", "Les hommes ont sauvé les leurs", "The men saved their own"],
+  rescued_w: ["النساء أنقذن جماعتهن", "Les femmes ont sauvé les leurs", "The women saved their own"],
+  rescued_both: ["تعادل، ويعود الجميع", "Égalité, tout le monde revient", "A tie, so everyone comes back"],
+  cameBack_m: ["عادوا إلى المسابقة: {n}", "Revenus dans le quiz : {n}", "Back in the contest: {n}"],
+  cameBack_w: ["عُدن إلى المسابقة: {n}", "Revenues dans le quiz : {n}", "Back in the contest: {n}"],
+  cameBack_both: ["عادوا إلى المسابقة: {n}", "Revenus dans le quiz : {n}", "Back in the contest: {n}"],
+  tie: ["تعادل! سؤال ثانٍ يحسمها.", "Égalité ! Une deuxième question décidera.", "A tie! A second question decides."],
+  savedYou: ["أنقذك فريقك!", "Votre équipe vous a sauvé !", "Your side saved you!"],
+  won_m: ["فاز الرجال بالسهرة", "Les hommes gagnent la soirée", "The men win the evening"],
+  won_w: ["فازت النساء بالسهرة", "Les femmes gagnent la soirée", "The women win the evening"],
+  won_both: ["تعادل الفريقان", "Match nul", "A draw"],
+  byTime: ["تعادلا في الصواب، ففاز الأسرع.", "À égalité, le plus rapide l'emporte.", "Level on answers, so the faster side won."],
+  champ_m: ["بطل السهرة", "Champion de la soirée", "Champion of the evening"],
+  champ_w: ["بطلة السهرة", "Championne de la soirée", "Champion of the evening"],
   waitP: ["ابقَ هنا. سيظهر السؤال الأول وحده.", "Restez ici, la première question apparaîtra toute seule.", "Stay here. The first question will appear by itself."],
   question: ["السؤال {n} من {m}", "Question {n} sur {m}", "Question {n} of {m}"],
   tapOne: ["خذ وقتك. النقاط نفسها حتى آخر ثانية.", "Prenez votre temps. Les points sont les mêmes jusqu'à la fin.", "Take your time. The points are the same to the last second."],
@@ -319,7 +354,8 @@ function enter() {
   inside = true;
   clearInterval(hubTimer);
   state = me = tapped = rankBefore = settled = null;
-  jokerSent = false;
+  jokerSent = repick = false;
+  wantSide = null;
   drawn = scene = "";
   chat = [];
   results = {};
@@ -437,6 +473,7 @@ function hear(m) {
       if (state && (state.game !== m.game || state.q?.i !== m.q?.i)) { tapped = null; jokerSent = false; if (me) me.choice = me.gained = me.cut = undefined; }
       if (state && state.game !== m.game) { results = {}; rankBefore = null; }
       state = m;
+      if (m.teams && audioCtx) loadSounds(audioCtx);
       if (!m.chat) { chat = []; drawChat(); }
       draw();
       // At the end the voice stays: the presenter is still saying goodbye.
@@ -452,6 +489,8 @@ function hear(m) {
       }
       settled = state?.q?.correct != null ? state.q.n : null;
       me = m;
+      // A choice whose reply was lost with the connection is sent again.
+      if (wantSide && m.pick && m.side !== wantSide) { me.side = wantSide; send({ t: "side", x: wantSide }); }
       draw();
       break;
     case "count":
@@ -459,6 +498,18 @@ function hear(m) {
       break;
     case "vote":
       if (state) { state.vote = m.vote; draw(); }
+      break;
+    case "sides":
+      if (state) { state.sides = m.sides; draw(); }
+      break;
+    case "duel": // a fighter has answered; not yet what
+      if (state?.duel) { shoves(state.duel, m.duel); state.duel = m.duel; state.answered = [...m.duel.m, ...m.duel.w].filter((f) => f.done).length; draw(); }
+      break;
+    case "side":
+      if (m.r === "ok") { if (me) me.side = m.side; }
+      else { if (me) me.side = sideBefore; toast(tr("fail")); }
+      wantSide = null;
+      draw();
       break;
     case "ack":
       if (m.q === state?.q?.i) {
@@ -523,6 +574,75 @@ function tap(c) {
   navigator.vibrate?.(15);
   sendTap();
   draw();
+}
+
+/* ---- men against women ---- */
+
+// The two fruits keep one canvas: the screens change around it.
+let arena = null, clashAt = 0;
+const CLASH = 3900; // the fruits alone, before the names come
+function seat(move, winner) {
+  const s = $("a-slot");
+  if (!s) return;
+  arena ??= new Arena({ flip: lang !== "ar", still: still.matches, sound: (n, v) => { playSound(audioCtx, n, v); if (v === 1) navigator.vibrate?.(40); } });
+  s.append(arena.canvas);
+  if (move === "rest") arena.rest(); else if (move) arena.play(move, winner); else arena.run();
+}
+// Answers come in: each one is a shove from that side.
+function shoves(before, now) {
+  if (!arena || !$("a-slot")) return;
+  const n = (d, k) => d[k].filter((f) => f.done).length, lean = n(now, "m") - n(now, "w");
+  for (const k of ["m", "w"]) if (n(now, k) > n(before, k)) arena.bump(k, lean);
+}
+
+let wantSide = null, sideBefore = "", repick = false;
+const sideNames = { m: tr("men"), w: tr("women") };
+
+function pick(x) {
+  if (!me?.pick) return;
+  repick = false;
+  if (me.side !== x) {
+    sideBefore = me.side;
+    wantSide = me.side = x; // shown at once
+    navigator.vibrate?.(15);
+    send({ t: "side", x });
+  }
+  draw();
+}
+
+const picking = () => Boolean(state.teams && me?.pick && (!me.side || repick) && state.phase === "lobby");
+const pickButtons = () => `<div class="pick"><button class="m" data-side="m">${fruit("m")}${tr("man")}</button><button class="w" data-side="w">${fruit("w")}${tr("woman")}</button></div>`;
+// Someone who came in while a question ran is asked at the next pause.
+const latePick = () => (state.teams && me?.pick && !me.side && state.phase !== "lobby" ? `<div class="pick-late"><p>${tr("pickTitle")}</p>${pickButtons()}</div>` : "");
+function wirePick(body) {
+  for (const b of body.querySelectorAll("[data-side]")) b.onclick = () => pick(b.dataset.side);
+  $("s-repick")?.addEventListener("click", () => { repick = true; draw(); });
+}
+
+function drawPick(body) {
+  body.innerHTML = `<div class="s-pick"><h1>${tr("pickTitle")}</h1><p>${tr("pickWhy")}</p>${pickButtons()}${crowds(state.sides, sideNames, nf)}</div>`;
+  wirePick(body);
+}
+
+// What a duel came to, in one line.
+const outcome = (d) => (d.winner ? tr(`${d.kind === "rescue" ? "rescued" : "won"}_${d.winner}`) : d.kind === "rescue" && d.of > 1 && d.n === 1 && state.phase !== "open" ? tr("tie") : "");
+const champion = (d) => (d.champion ? `<div class="champ ${championSide(d)}">${fruit(championSide(d))}<div><span>${tr(`champ_${championSide(d)}`)}</span><strong dir="auto">${esc(d.champion)}</strong></div></div>` : "");
+
+function drawDuel(body, fresh) {
+  const opening = !state.duel.n;
+  if (opening && fresh) {
+    clashAt = performance.now();
+    setTimeout(() => { drawn = ""; if (inside) draw(); }, CLASH);
+  }
+  if (opening && !still.matches && performance.now() - clashAt < CLASH - 20) {
+    if (fresh) { body.innerHTML = `<div class="s-duel"><h1>${tr(state.duel.kind)}</h1><div class="a-slot big" id="a-slot"></div></div>`; seat("enter"); }
+    return;
+  }
+  const d = state.duel, said = outcome(d), s = state.sides;
+  const foot = d.kind === "rescue" && !d.winner && s ? { m: tr("out_m", { n: nf.format(s.mOut) }), w: tr("out_w", { n: nf.format(s.wOut) }) } : null;
+  const note = d.winner ? (d.kind === "rescue" ? (d.saved ? tr(`cameBack_${d.winner}`, { n: nf.format(d.saved) }) : "") : d.byTime ? tr("byTime") : "") : me?.fights ? tr("youFight") : said ? "" : tr(`${d.kind}Why`);
+  body.innerHTML = `<div class="s-duel"><h1>${said || tr(d.kind)}</h1>${note ? `<p class="${me?.fights && !d.winner ? "you" : ""}">${note}</p>` : ""}${champion(d)}${fives(d, sideNames, nf, { foot, mine: me?.fights ? me.name : null })}</div>`;
+  if (d.winner && d.kind === "final" && scene !== burst.last) { burst.last = scene; burst(); }
 }
 
 /* ---- the joker: the server picks the wrong answers, this page never knows ---- */
@@ -635,7 +755,7 @@ function drawCount() {
   const st = stage(), n = tr("online", { n: nf.format(state.online) });
   $("s-count").textContent = n;
   // In the question that brings people back they are playing too.
-  const out = state.q?.return ? 0 : outside();
+  const out = state.q?.return || state.q?.duel ? 0 : outside();
   $("s-crowd").textContent = st === "open" || st === "locked" ? tr("answeredOf", { n: nf.format(state.answered), m: nf.format(state.able ?? state.players) }) + (out ? `\u2003${tr("outNow", { n: nf.format(out) })}` : "") : n;
 }
 
@@ -664,19 +784,19 @@ function roll(el, to) {
 function draw() {
   if (!state) return;
   const st = stage(), q = state.q, lobby = st === "lobby";
-  const asking = ["ready", "open", "locked"].includes(st);
+  const asking = ["ready", "open", "locked"].includes(st), duel = st === "finished" ? null : state.duel;
   $("s-name").textContent = state.host || state.title;
   const f = $("s-face"), fkey = lobby ? "" : state.image || "logo";
   if (f.dataset.k !== fkey) { f.dataset.k = fkey; f.innerHTML = lobby ? "" : face(false); }
   drawCount();
   drawEntry();
-  const sh = JSON.stringify([state.total, state.played, asking, results, lobby]);
+  const sh = JSON.stringify([state.total, state.played, asking && !q?.duel, results, lobby]);
   if ($("s-seeds").dataset.k !== sh) {
     $("s-seeds").dataset.k = sh;
     $("s-seeds").hidden = lobby;
     $("s-seeds").setAttribute("aria-label", tr("question", { n: state.played, m: state.total }));
     $("s-seeds").innerHTML = Array.from({ length: state.total }, (_, i) => {
-      const n = i + 1, now = asking && n === state.played;
+      const n = i + 1, now = asking && !q?.duel && n === state.played;
       return seed(n > state.played ? "" : now ? "now" : results[n] ? "ok" : "no");
     }).join("");
   }
@@ -688,8 +808,9 @@ function draw() {
   }
   $("s-joker").hidden = lobby || me?.joker !== "ready";
   const talk = Boolean(state.chat) && !asking;
-  studio.classList.toggle("told", talk && deciding());
+  studio.classList.toggle("told", talk && (deciding() || Boolean(duel)));
   studio.classList.toggle("fell", fallen());
+  studio.classList.toggle("dark", Boolean(duel) || picking());
   if (studio.classList.contains("talk") !== talk) {
     studio.classList.toggle("talk", talk);
     if (!talk) $("c-text").blur();
@@ -698,8 +819,8 @@ function draw() {
   }
 
   const mine = choice();
-  const next = ["open", "locked"].includes(st) ? `ask${q.i}` : fallen() ? `fall${q.i}` : ["ready", "reveal"].includes(st) ? st + q.i : st;
-  const key = JSON.stringify([next, st, mine, watching(), benched(), me?.place, me?.joker, me?.cut, canJoker(), deciding() && [state.through, state.back, state.players], tapped?.r, me?.gained, q?.correct, q?.void, lobby ? [state.vote, state.topic, me?.vote, state.title] : 0,
+  const next = picking() ? "pick" : st === "board" && duel ? `duel${duel.kind}${duel.n}${duel.winner || ""}` : ["open", "locked"].includes(st) ? `ask${q.i}` : fallen() ? `fall${q.i}` : ["ready", "reveal"].includes(st) ? st + q.i : st;
+  const key = JSON.stringify([next, st, state.teams && [me?.side, me?.pick, me?.fights, me?.saved, me?.champion, repick, lobby ? state.sides : 0, state.duel], mine, watching(), benched(), me?.place, me?.joker, me?.cut, canJoker(), deciding() && [state.through, state.back, state.players], tapped?.r, me?.gained, q?.correct, q?.void, lobby ? [state.vote, state.topic, me?.vote, state.title] : 0,
     ["board", "finished"].includes(st) ? [state.board, me?.score, me?.rank, me?.balance] : 0]);
   if (key === drawn) return;
   drawn = key;
@@ -712,11 +833,14 @@ function draw() {
     body.classList.add("in");
   }
   body.classList.toggle("ask", next.startsWith("ask"));
-  if (lobby) drawLobby(body);
+  if (picking()) drawPick(body);
+  else if (lobby) drawLobby(body);
+  else if (st === "board" && duel) drawDuel(body, fresh);
+  else if (st === "ready" && q.duel) { body.innerHTML = `<div class="s-ready duel"><p>${q.duel === "final" ? tr("final") : tr(duel?.n > 1 ? "rescueQ2" : "rescueQ")}</p><div class="a-slot big" id="a-slot"></div><p>${me?.fights ? tr("youFight") : q.duel === "final" && duel ? tr("question", { n: nf.format(duel.n), m: nf.format(duel.of) }) : tr("rescueWhy")}</p></div>`; seat(fresh && "start"); }
   else if (st === "ready") body.innerHTML = `<div class="s-ready"><p>${tr(q.return ? "returnQuestion" : q.last ? "lastQuestion" : "questionWord")}</p><b>${nf.format(q.n)}</b><p>${nf.format(q.points)} ${tr("points")}</p>${q.return && me?.place === "out" ? `<small>${tr("returnNote")}</small>` : ""}</div>`;
   else if (next.startsWith("ask")) drawQuestion(body, st, q, mine, fresh);
   else if (fallen()) drawFall(body);
-  else if (st === "reveal") drawReveal(body, q);
+  else if (st === "reveal") drawReveal(body, q, fresh);
   else drawBoard(body, st);
 }
 
@@ -733,8 +857,9 @@ const castVote = (game, topic) => call(`/vote/${encodeURIComponent(game)}`, { me
 
 function drawLobby(body) {
   const v = state.vote;
-  body.innerHTML = `<div class="s-lobby">${face(!v)}<h1 dir="auto">${v?.open ? tr("voteTitle") : esc(state.title)}</h1>
-    <p>${v ? (v.open ? tr("voteHint") : tr("topicIs", { n: esc(state.topic) })) : tr("waitP")}</p>${!v && state.cuts ? `<p class="s-rules">${tr("rules")}${state.returns ? ` ${tr("rulesReturn")}` : ""}</p>` : ""}${v ? voteList(v, me?.vote, state.topic) : ""}</div>`;
+  body.innerHTML = `<div class="s-lobby">${face(!v && !state.teams)}<h1 dir="auto">${v?.open ? tr("voteTitle") : esc(state.title)}</h1>
+    <p>${v ? (v.open ? tr("voteHint") : tr("topicIs", { n: esc(state.topic) })) : tr("waitP")}</p>${!v && state.cuts ? `<p class="s-rules">${tr("rules")}${state.returns ? ` ${tr("rulesReturn")}` : ""}</p>` : ""}${v ? voteList(v, me?.vote, state.topic) : ""}${state.teams ? `<div class="s-sides">${crowds(state.sides, sideNames, nf)}${me?.side ? `<p>${tr(`mySide_${me.side}`)}${me.pick ? `<button id="s-repick">${tr("change")}</button>` : ""}</p>` : ""}</div>` : ""}</div>`;
+  wirePick(body);
   for (const b of body.querySelectorAll("[data-v]:not([disabled])")) {
     b.onclick = async () => {
       const i = Number(b.dataset.v), before = me?.vote;
@@ -752,11 +877,13 @@ const textSize = (s) => (s.length <= 45 ? 34 : s.length <= 95 ? 28 : s.length <=
 function drawQuestion(body, st, q, mine, fresh) {
   if (fresh) {
     body.innerHTML = `<div class="q-top"><h2 dir="auto" style="--fs:${textSize(q.text)}px">${esc(q.text)}</h2>
-        <div class="q-ribbon" id="clock" role="timer"><i></i><span></span></div></div>
+        <div class="q-ribbon" id="clock" role="timer"><i></i><span></span></div></div>${q.duel ? `<div class="a-slot" id="a-slot"></div>` : ""}<div id="q-duel"></div>
       <div class="q-opts"><button class="key j-key" id="j-key" hidden>${slice()}<span>${tr(q.options.length > 3 ? "jokerUse" : "jokerUse1")}</span></button>${q.options.map((o, i) => `<button class="key" data-i="${i}"><b>${KEYS[i]}</b><span dir="auto">${esc(o)}</span></button>`).join("")}<p class="s-note" id="s-note" role="status"></p></div>`;
     for (const b of body.querySelectorAll("[data-i]")) b.onclick = () => tap(Number(b.dataset.i));
     $("j-key").onclick = useJoker;
+    seat("rest");
   }
+  if (q.duel && state.duel) $("q-duel").innerHTML = lamps(state.duel, sideNames);
   const open = st === "open" && !benched(), cut = me?.cut || [];
   $("j-key").hidden = !canJoker();
   for (const b of body.querySelectorAll("[data-i]")) {
@@ -770,7 +897,7 @@ function drawQuestion(body, st, q, mine, fresh) {
   }
   const late = tapped && ["closed", "early"].includes(tapped.r);
   const back = state.returns || 0;
-  $("s-note").textContent = benched() && !watching() ? (back > q.n ? tr("chance", { n: nf.format(back) }) : tr("outForGood"))
+  $("s-note").textContent = q.duel && benched() ? tr("cheer") : benched() && !watching() ? (back > q.n ? tr("chance", { n: nf.format(back) }) : tr("outForGood"))
     : tr(watching() ? "watchNote" : late ? (mine == null ? "tooLate" : "lateChange") : !open ? (mine == null ? "missed" : "locked") : mine == null ? (me?.place === "out" ? "returnNote" : cut.length ? "jokerDone" : "tapOne") : sending() ? "sending" : "sent");
   clock();
 }
@@ -778,7 +905,7 @@ function drawQuestion(body, st, q, mine, fresh) {
 // The room's news comes before this person's own line, which for that moment is
 // still the old one: someone who just came back would be told they are out.
 let settled = null, sawFall = "";
-const deciding = () => stage() === "reveal" && state.cuts > 0 && (!me || settled === state.q.n) && (state.played === state.cuts || state.played === state.returns);
+const deciding = () => stage() === "reveal" && !state.q.duel && state.cuts > 0 && (!me || settled === state.q.n) && (state.played === state.cuts || state.played === state.returns);
 const fallKey = () => `${state.game}/${state.played}`;
 const fallen = () => deciding() && me?.place === "out" && sawFall !== fallKey();
 const outside = () => (state.through ? Math.max(0, state.players - state.through - (state.back || 0)) : 0);
@@ -812,19 +939,35 @@ function drawVerdict() {
   return `<div class="r-told good" role="status"><div class="r-say"><div><strong>${v.title}</strong><p>${v.note}</p></div>${v.first && me.joker === "ready" ? slice() : ""}</div>${tally()}${v.first ? shareBtn() : ""}</div>`;
 }
 
-function drawReveal(body, q) {
+// Nothing tells how it went before the fruits have met.
+const clearly = () => `<div class="d-say">`;
+const wait = () => (still.matches ? 0 : Math.max(0, 700 - (performance.now() - clashAt)));
+
+// A duel question answered: the score between the sides, and who it brought back.
+function duelTold(d) {
+  const said = outcome(d), saved = me?.saved && d.kind === "rescue" && d.winner;
+  return `<div class="d-told" role="status">${clashScore(d, sideNames, nf)}${clearly()}${saved ? `<strong>${tr(d.winner === "both" ? "back" : "savedYou")}</strong><p>${tr("backNote")}</p>` : said ? `<strong>${said}</strong>${d.byTime ? `<p>${tr("byTime")}</p>` : d.saved ? `<p>${tr(`cameBack_${d.winner}`, { n: nf.format(d.saved) })}</p>` : ""}` : ""}${champion(d)}</div></div>`;
+}
+
+function drawReveal(body, q, fresh) {
   const g = me?.gained, mine = me?.choice, won = !q.void && g > 0;
   const total = (q.counts || []).reduce((a, b) => a + b, 0);
   const moved = won && rankBefore && me.rank < rankBefore ? `<small>${tr("moved", { n: nf.format(me.rank), m: nf.format(rankBefore) })}</small>` : "";
-  body.innerHTML = `${drawVerdict()}<div class="r-head" role="status">${won ? `<b class="gain" dir="ltr">+${nf.format(g)}</b><div><strong>${tr("right")}</strong>${moved}</div>`
-      : `<strong class="${q.void ? "void" : "miss"}">${tr(q.void ? "voided" : benched() ? "rightIs" : mine == null ? "noPts" : "wrong")}</strong>`}</div>
+  if (q.duel && fresh) clashAt = performance.now();
+  const hit = q.duel && !q.void && mine != null && mine === q.correct;
+  body.style.setProperty("--wait", `${q.duel ? wait() : 0}ms`);
+  body.innerHTML = `${latePick()}${q.duel && state.duel ? duelTold(state.duel) : drawVerdict()}${q.duel ? clearly() : ""}<div class="r-head" role="status">${won ? `<b class="gain" dir="ltr">+${nf.format(g)}</b><div><strong>${tr("right")}</strong>${moved}</div>`
+      : `<strong class="${q.void ? "void" : "miss"}">${tr(q.void ? "voided" : hit ? "right" : benched() ? "rightIs" : mine == null ? "noPts" : "wrong")}</strong>`}</div>
     <p class="r-q" dir="auto">${esc(q.text)}</p>
     <ul class="r-opts">${q.options.map((o, i) => {
       const n = q.counts?.[i] || 0, right = !q.void && i === q.correct, wrong = !q.void && !right && i === mine;
+      if (q.duel && state.duel?.winner && !right && !wrong) return ""; // the result is the news here
       return `<li class="${right ? "right" : wrong ? "wrong" : ""}"><i style="--w:${total ? n / total : 0}"></i><b>${right ? "✓" : wrong ? "✕" : KEYS[i]}</b><span dir="auto">${esc(o)}</span><em>${nf.format(n)}</em></li>`;
-    }).join("")}</ul>${q.explain ? `<p class="r-why" dir="auto">${esc(q.explain)}</p>` : ""}`;
+    }).join("")}</ul>${q.explain ? `<p class="r-why" dir="auto">${esc(q.explain)}</p>` : ""}${q.duel ? "</div>" : ""}`;
+  if (q.duel) seat(fresh && "final", state.duel?.winner);
   $("s-share")?.addEventListener("click", sharePicture);
-  if (won && scene !== burst.last) { burst.last = scene; burst(); }
+  wirePick(body);
+  if ((won || hit || (q.duel && me?.saved && state.duel?.winner)) && scene !== burst.last) { burst.last = scene; setTimeout(() => inside && burst(), q.duel ? wait() : 0); }
 }
 
 /* ---- the picture of qualifying: shared for the pride of it, it earns nothing ---- */
@@ -913,10 +1056,13 @@ function drawBoard(body, st) {
   const over = st === "finished";
   const list = (state.board || []).filter((r) => r.score > 0), lead = list[0]?.score || 1;
   const at = me ? list.findIndex((r) => r.rank === me.rank && r.name === me.name && r.score === me.score) : -1;
-  const row = (r, mine, wait) => `<li class="${r.rank === 1 ? "first" : mine ? "me" : ""}"><i style="--w:${Math.min(1, r.score / lead)};--d:${wait}ms"></i><b>${nf.format(r.rank)}</b><span dir="auto">${esc(r.name)}${mine ? ` (${tr("you")})` : ""}</span><em>${nf.format(r.score)}</em></li>`;
+  const row = (r, mine, wait) => `<li class="${r.rank === 1 ? "first" : mine ? "me" : ""}"><i style="--w:${Math.min(1, r.score / lead)};--d:${wait}ms"></i><b>${nf.format(r.rank)}</b>${r.side ? `<u class="${r.side}" role="img" aria-label="${sideNames[r.side]}"></u>` : ""}<span dir="auto">${esc(r.name)}${mine ? ` (${tr("you")})` : ""}</span><em>${nf.format(r.score)}</em></li>`;
   const btn = over ? `<button class="key s-rw" id="s-rw">${tr("toRewards")}</button>` : "";
-  body.innerHTML = `${over && me?.score ? `<div class="s-over"><p>${tr("over")}</p><b>${nf.format(me.score)}</b><p>${tr("overP", { n: nf.format(me.score) })}</p></div>${btn}${["through", "back"].includes(me.place) ? shareBtn() : ""}` : `<h1 class="b-title">${tr(over ? "over" : "board")}</h1>`}
-    <ol class="s-board">${me?.score && at < 0 ? row(me, true, 0) : ""}${list.map((r, i) => row(r, i === at, (list.length - i) * 70)).join("")}</ol>${over && !me?.score ? btn : ""}`;
+  const d = over && state.duel?.winner ? state.duel : null;
+  const result = d ? `<div class="d-told">${score(d, sideNames, nf)}<strong>${outcome(d)}</strong>${d.byTime ? `<p>${tr("byTime")}</p>` : ""}${champion(d)}</div>` : "";
+  body.innerHTML = `${latePick()}${result}${over && me?.score ? `<div class="s-over"><p>${tr("over")}</p><b>${nf.format(me.score)}</b><p>${tr("overP", { n: nf.format(me.score) })}</p></div>${btn}${["through", "back"].includes(me.place) ? shareBtn() : ""}` : `<h1 class="b-title">${tr(over ? "over" : "board")}</h1>`}
+    <ol class="s-board">${me?.score && at < 0 ? row({ ...me }, true, 0) : ""}${list.map((r, i) => row(r, i === at, (list.length - i) * 70)).join("")}</ol>${over && !me?.score ? btn : ""}`;
+  wirePick(body);
   $("s-rw")?.addEventListener("click", exit);
   $("s-share")?.addEventListener("click", sharePicture);
 }

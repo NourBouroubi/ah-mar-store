@@ -1,0 +1,125 @@
+/* The contest as a picture for a broadcast on Facebook or TikTok: the same
+   watermelon stage as quiz.css, sized by the screen so it reads from far. */
+html:has(.board) { font-size: min(4vw, 1.85svh); }
+.board { cursor: none; user-select: none; -webkit-user-select: none; }
+.board .w-top { display: flex; align-items: center; gap: .8rem; padding: 2.6rem 1.2rem 0; }
+.board .s-face { width: 4rem; height: 4rem; flex: none; }
+.board .w-host { flex: 1; min-width: 0; line-height: 1.4; }
+.board .w-host b { display: block; font-size: 1.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .w-host small { font-size: 1rem; }
+.board .s-seeds { height: 2rem; margin-top: .5rem; gap: .9rem; }
+.board .s-seeds .seed { width: .6rem; height: 1.7rem; }
+.board .s-seeds .done { color: var(--page); }
+.board .s-seeds .now { color: var(--page); transform: scale(1.15); animation: pulse 1.2s infinite alternate; }
+@keyframes pulse { to { transform: scale(.85); } }
+.board .w-main { min-height: 0; padding: .6rem 1.2rem 0; display: flex; flex-direction: column; }
+.board .w-main.in { animation: scene .4s cubic-bezier(.2, .8, .2, 1); }
+.board .w-mid { margin: auto 0; text-align: center; }
+
+.board .q-top { gap: 1rem; }
+.board .q-top h2 { font-size: calc(var(--fs) * 1rem); line-height: 1.45; padding-top: 0; }
+.board .q-ribbon { width: 4.4rem; height: 8.4rem; }
+.board .q-ribbon i { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 1.1rem), 0 100%); transform: translateY(calc((1 - var(--left, 1)) * (4.6rem - 100%))); }
+.board .q-ribbon span { font-size: 2.4rem; top: .5rem; }
+.w-opts { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.w-opts li { position: relative; overflow: hidden; display: flex; align-items: center; gap: .7rem; min-height: 3.3rem; padding: .4rem 1rem; border-radius: .8rem; font-size: 1.3rem; line-height: 1.35; font-weight: 700; background: var(--page); color: var(--seed); box-shadow: 0 .3rem 0 var(--page-edge); }
+.w-opts li > :not(i) { position: relative; }
+.w-opts b { min-width: 1.6rem; color: var(--flesh); }
+.w-opts span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.w-opts em { font-style: normal; font-variant-numeric: tabular-nums; }
+.w-opts i { position: absolute; inset: 0; background: #b4270e; transform: scaleX(var(--w)); transform-origin: right; animation: grow .9s cubic-bezier(.2, .8, .2, 1) backwards; }
+.w-opts.told li { background: var(--flesh-deep); color: var(--page); box-shadow: none; } .w-opts.told b { color: inherit; }
+.w-opts.told .right { background: var(--rind-deep); box-shadow: inset 0 0 0 .2rem var(--page); } .w-opts.told .right i { background: var(--rind); inset: .2rem; border-radius: .6rem; }
+.w-opts.shut li { background: var(--page-edge); box-shadow: none; }
+.board .w-why { margin-top: .8rem; font-size: 1.1rem; line-height: 1.55; }
+.board .tally { gap: .5rem; margin-bottom: .7rem; } .board .tally b { font-size: 1.9rem; } .board .tally span { font-size: 1rem; }
+
+.w-stats { padding: 1rem 1.2rem .6rem; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.w-stats div { position: relative; overflow: hidden; border-radius: .8rem; background: var(--flesh-deep); padding: .4rem 1rem .5rem; text-align: center; }
+.w-stats div > :not(i) { position: relative; }
+.w-stats b { display: block; font-size: 2.2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.w-stats span { display: block; font-size: 1.05rem; line-height: 1.4; font-weight: 600; }
+.w-stats .lead { background: var(--seed); }
+.w-stats .lead b { font-size: 3.1rem; }
+.w-stats .lead b small { font-size: .5em; font-weight: 600; }
+.w-stats .lead i { position: absolute; inset: 0; background: var(--rind); transform: scaleX(var(--w, 0)); transform-origin: right; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+
+.w-count { font-size: 7.5rem; line-height: 1.1; font-weight: 700; display: block; font-variant-numeric: tabular-nums; }
+.board .w-mid h1 { font-size: 1.9rem; line-height: 1.4; } .board .w-mid p { font-size: 1.35rem; }
+.board .w-mid .s-face { width: 9.5rem; height: 9.5rem; margin: 0 auto .6rem; }
+.w-entry { display: inline-block; margin-top: .9rem; padding: .3rem 1.4rem .5rem; border-radius: .8rem; background: var(--rind); font-size: 1.25rem; font-weight: 700; }
+.w-entry[hidden] { display: none; } .w-entry b { display: block; font-size: 3.4rem; line-height: 1.15; font-variant-numeric: tabular-nums; } .w-entry.hot { background: var(--seed); }
+.board .s-ready { font-size: 2rem; } .board .s-ready b { font-size: 12rem; }
+.w-votes { margin-top: 1rem; text-align: start; }
+
+.board .b-title { font-size: 1.9rem; text-align: center; margin-bottom: .5rem; }
+.board .s-board { gap: .3rem; } .board .s-board li { font-size: 1.25rem; min-height: 0; padding: .38rem 1rem; border-radius: .7rem; } .board .s-board i { border-radius: .7rem; }
+.board .s-board li:first-child { font-size: 1.6rem; } .board .s-board b { min-width: 1.8rem; }
+
+/* Men against women. */
+.board.dark { background: var(--seed); } .board.dark .w-stats .lead { background: var(--flesh-deep); }
+.board .duo { gap: .4rem; } .board .duo > div { border-radius: .8rem; }
+.board .w-mid .crowds { margin: 1rem auto 0; padding: .4rem; border-radius: 1.2rem; background: var(--seed); } .board .crowds > div { min-width: 6.5rem; padding: .3rem .8rem .4rem; } .board .crowds b { font-size: 2.1rem; } .board .crowds span { font-size: 1.1rem; }
+.board .lamps { margin-top: .5rem; } .board .lamps > div { padding: .4rem .9rem; font-size: 1.2rem; flex-wrap: nowrap; } .board .lamps i { gap: .5rem; } .board .lamps .seed { width: .6rem; height: 1.6rem; }
+.board .score b { font-size: 3.6rem; } .board .score span { font-size: 1.15rem; } .board .score > div { padding: .1rem .5rem .4rem; }
+.board .d-told { margin-bottom: .7rem; } .board .d-told strong { font-size: 1.7rem; margin-top: .3rem; } .board .d-told p { font-size: 1.15rem; }
+.board:not(.dark) .d-told .score { padding: .4rem; border-radius: 1.2rem; background: var(--seed); }
+.board .fives { margin-top: 1rem; } .board .fives header { padding: .4rem 1rem; font-size: 1.35rem; } .board .fives header b { font-size: 2.2rem; }
+.board .fives ol { padding: .5rem 1rem; } .board .fives li { min-height: 2.5rem; font-size: 1.25rem; } .board .fives footer { padding: .3rem 1rem .7rem; font-size: 1.15rem; }
+.board .champ { margin-top: .6rem; padding: .4rem 1.6rem .6rem; border-radius: 1rem; text-align: center; } .board .champ span { font-size: 1.15rem; } .board .champ strong { margin: 0; font-size: 2.2rem; }
+.board .s-duel h1 { font-size: 2.1rem; } .board.dark .s-ready p:last-child { font-size: 1.5rem; }
+.board .a-slot.big { height: 19rem; margin: .5rem -1.2rem; } .board .ask-duel, .board .w-main > .a-slot { flex: 1 1 0; min-height: 0; max-height: 11rem; margin: 0 -1.2rem; }
+.board .score.clash { margin: 0 -1.2rem; padding: 0 1.2rem; } .board .score.clash > .a-slot { height: 10.5rem; } .board .score.clash > .m, .board .score.clash > .w { flex: 0 0 5.6rem; } .board .score.clash b { font-size: 3.2rem; }
+.board .fruit { width: 2.4rem; height: 2.4rem; } .board .fives header { gap: .5rem; } .board .champ .fruit { width: 4.2rem; height: 4.2rem; } .board .champ { gap: 1rem; }
+.board .s-board u { width: 1rem; height: 1rem; }
+.w-stats:empty { display: none; }
+.board .w-mid .w-here { margin-top: .2rem; font-size: 1.15rem; }
+
+/* The rind: TikTok and Facebook lay their comments over it, so nothing that
+   matters stands here but the address, high up. */
+.board .w-rind { position: relative; height: 25svh; flex: none; text-align: center; padding-top: 3.6rem; }
+.board .w-rind .s-curve { height: 2.6rem; }
+.board .w-rind::after { content: ""; position: absolute; inset: 2.55rem 0 0; background: var(--rind); }
+.board .w-rind p { position: relative; z-index: 1; font-size: 1.2rem; font-weight: 600; line-height: 1.5; }
+.board .w-rind b { display: block; font-size: 1.7rem; }
+.board .s-floats { inset: 20% 0 0; } .board .s-floats span { font-size: 2.2rem; }
+.board .s-net { position: absolute; top: 0; z-index: 3; font-size: 1rem; }
+
+@media (orientation: portrait) {
+  .board .w-main { flex: 1; }
+  .board.dark:is([data-st="open"], [data-st="locked"]) .w-rind { height: 16svh; padding-top: 2.7rem; }
+  .w-stats:has(.lead) { grid-template-columns: 1.7fr 1fr 1fr; } .w-stats:has(.lead) div { padding-inline: .3rem; }
+  .w-stats .lead b { font-size: 2.9rem; } .w-stats:has(.lead) div { display: grid; align-content: center; }
+  .board[data-st="board"] .w-stats, .board[data-st="finished"] .w-stats { display: none; }
+  .board .s-board { gap: .25rem; } .board .s-board li { padding-block: .28rem; }
+  .w-opts:not(.told) li { min-height: 3.1rem; } .w-opts.told { gap: .4rem; margin-top: .7rem; } .w-opts.told li { min-height: 2.6rem; padding-block: .25rem; }
+}
+@media (orientation: landscape) {
+  html:has(.board) { font-size: min(1.72vw, 3.05svh); }
+  .board { display: grid; grid-template: "top top" auto "main stats" 1fr "rind rind" auto / 1fr 17rem; }
+  .board .w-top { grid-area: top; padding: 1rem 2rem 0; }
+  .board .s-seeds { position: absolute; inset-inline: 20rem; top: 1.9rem; margin: 0; gap: 1.2rem; }
+  .board .w-host { max-width: 17rem; }
+  .board[data-st="lobby"] .w-main { padding-top: 0; } .board[data-st="lobby"] .w-top { padding-top: .5rem; }
+  .board .w-main { grid-area: main; padding: .8rem 2rem 0; justify-content: center; }
+  .board[data-st="lobby"] .w-main, .board[data-st="idle"] .w-main { grid-column: 1 / -1; }
+  .board .w-stats { grid-area: stats; grid-template-columns: 1fr; align-content: center; padding: .8rem 0 0 2rem; }
+  .board .w-rind { grid-area: rind; height: 6.6rem; padding-top: 2.8rem; } .board .w-rind .s-curve { height: 1.8rem; } .board .w-rind::after { inset: 1.75rem 0 0; }
+  .board .w-rind b { display: inline; margin-inline: .8rem; }
+  .board .q-top h2 { font-size: calc(var(--fs) * 1.12rem); }
+  .w-opts:not(.told) { grid-template-columns: 1fr 1fr; gap: .9rem; margin-top: 1.4rem; } .w-opts:not(.told) li { min-height: 4.4rem; }
+  .w-opts.told { gap: .4rem; margin-top: .6rem; } .w-opts.told li { min-height: 2.5rem; padding-block: .2rem; }
+  .board .w-why { margin-top: .5rem; } .board .w-mid .s-face { width: 6.2rem; height: 6.2rem; margin-bottom: .3rem; } .w-count { font-size: 4.8rem; line-height: 1; } .w-entry { display: inline-flex; align-items: center; gap: 1rem; margin-top: .6rem; padding: .1rem 1.2rem; } .w-entry[hidden] { display: none; } .w-entry b { font-size: 2.6rem; }
+  .board .b-title { margin-bottom: .3rem; }
+  .board .s-board { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: .45rem 1rem; } .board .s-board li { font-size: 1.3rem; }
+}
+@media (orientation: landscape) {
+  .board.dark .w-main, .board:has(.d-told) .w-main { grid-column: 1 / -1; } .board .w-stats:empty { display: none; } .board .fives { width: 44rem; margin-inline: auto; margin-top: .4rem; } .board .fives li { min-height: 1.45rem; font-size: 1.05rem; line-height: 1.25; } .board .fives header { padding-block: .15rem; } .board .fives ol { padding-block: .3rem; } .board .fives footer { padding-block: .1rem .4rem; }
+  .board .s-duel { margin-top: .2rem; } .board .s-duel h1 { font-size: 1.8rem; } .board .s-duel .champ { margin-top: 0; } .board.dark .w-opts:not(.told) li { min-height: 3.7rem; } .board.dark .q-ribbon { height: 7rem; } .board.dark .w-opts:not(.told) { margin-top: .8rem; }
+  .board:has(.d-told) .s-board { grid-template-rows: repeat(2, auto); }
+  .board .d-told { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem 1.4rem; } .board .d-told .d-say { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem 1.4rem; } .board .d-told .score.clash { width: 100%; } .board .score.clash > .a-slot { height: 8rem; } .board .score.clash > .m, .board .score.clash > .w { flex-basis: 9rem; } .board .d-told .score.clash b { font-size: 3.6rem; } .board .d-told .score.clash span { display: block; }
+  .board .a-slot.big { height: 14rem; margin-inline: -2rem; } .board.dark .w-opts.told { grid-template-columns: 1fr 1fr; } .board.dark .w-opts.told li:only-child { grid-column: 1 / -1; } .board.dark:is([data-st="open"], [data-st="locked"]) .w-main { padding-inline-end: 25rem; } .board.dark .w-main > .a-slot { position: absolute; inset-inline-end: 1.5rem; top: 7rem; width: 22rem; height: 14rem; max-height: none; margin: 0; }
+  .board .d-told { padding-top: 1.2rem; } .board .d-told .score { width: 17rem; } .board .d-told .score b { font-size: 2.4rem; } .board .d-told strong, .board .champ { margin-top: 0; } .board .champ { padding: .1rem 1.4rem .3rem; } .board .champ strong { font-size: 1.7rem; }
+  .board .w-mid .crowds { width: 30rem; margin-top: .6rem; } .board .crowds b { font-size: 1.6rem; display: inline; margin-inline-end: .5rem; } .board .crowds span { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) { .board * { animation: none !important; transition: none !important; } }
