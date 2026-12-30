@@ -22,7 +22,7 @@ let ws = null, state = null, next = null, retry = 0, offset = 0, bestRtt = Infin
 const serverNow = () => Date.now() + offset;
 
 studio.innerHTML = `<div class="s-net" id="net" role="status" hidden>انقطع الاتصال، نعيد المحاولة…</div>
-  <div class="w-top"><div id="face"></div><div class="w-host"><b id="name" dir="auto">مسابقة أحمر</b><small id="line"></small></div></div>
+  <div class="w-top"><div id="face"></div><div class="w-host"><b id="name" dir="auto">مسابقة أحمر</b><small id="line"></small></div><p class="w-note" id="note" dir="auto" hidden></p></div>
   <div class="s-seeds" id="seeds" role="img"></div>
   <div class="w-main" id="main"></div>
   <div class="w-stats" id="stats"></div>
@@ -50,7 +50,7 @@ function connect() {
   const s = ws = new WebSocket(BASE.replace(/^http/, "ws") + "/ws");
   let beat = null, pings = null;
   s.onopen = () => {
-    s.send(JSON.stringify({ t: "hello", token: "" }));
+    s.send(JSON.stringify({ t: "hello", token: "", x: "screen" }));
     bestRtt = Infinity;
     const ping = () => s.readyState === 1 && s.send(JSON.stringify({ t: "ping", at: Date.now() }));
     let n = 0;
@@ -98,6 +98,12 @@ function hear(m) {
     case "chat":
       hearTalk(m);
       if (m.re) floats(m.re);
+      break;
+    case "note": // the presenter's own words, a sponsor for instance
+      if ($("note").textContent === m.x) break;
+      $("note").hidden = !m.x;
+      $("note").textContent = m.x;
+      $("note").style.setProperty("--fs", m.x.length <= 34 ? 1.45 : m.x.length <= 80 ? 1.2 : 1);
       break;
     case "idle":
       retry = 0;

@@ -147,3 +147,18 @@ html:has(.board) { font-size: min(4vw, 1.85svh); }
   .board.talking[data-st="reveal"] .w-stats div:not(.lead) { display: none; }
   .board.talking .fives { width: auto; } .board.talking .a-slot.big { margin-inline: 0; }
 }
+
+/* The presenter's own words, a sponsor for instance. */
+.board .w-top { flex-wrap: wrap; row-gap: .5rem; }
+.w-note { flex: 1 0 100%; margin: 0; padding: .35rem 1rem .5rem; border-radius: .8rem; background: var(--page); color: var(--seed); text-align: center; font-size: calc(var(--fs, 1.2) * 1rem); font-weight: 700; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; animation: scene .4s cubic-bezier(.2, .8, .2, 1); }
+.w-note[hidden] { display: none; }
+/* Lying down there is no height to spare: it stands beside the seeds. */
+@media (orientation: landscape) {
+  .board .w-top { flex-wrap: nowrap; }
+  .board .w-note { flex: 0 1 auto; max-width: 18rem; margin-inline-start: auto; font-size: calc(min(var(--fs, 1.2), 1.2) * .95rem); line-height: 1.35; padding: .3rem .9rem .4rem; }
+}
+/* Upright, a question needs the whole height: it moves up beside the name. */
+@media (orientation: portrait) {
+  .board:not([data-st="lobby"], [data-st="idle"]) .w-top { flex-wrap: nowrap; }
+  .board:not([data-st="lobby"], [data-st="idle"]) .w-note { flex: 0 0 13rem; font-size: calc(min(var(--fs, 1.2), 1.2) * .86rem); line-height: 1.3; padding: .3rem .7rem .4rem; -webkit-line-clamp: 4; }
+}

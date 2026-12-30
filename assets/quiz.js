@@ -38,6 +38,14 @@ const L = {
   got: ["تم! ستجده في التطبيق بالحساب نفسه.", "C'est fait ! Retrouvez-le dans l'application avec le même compte.", "Done! You'll find it in the app with the same account."],
   gotSoon: ["سُجّل طلبك، وسيصلك خلال دقائق.", "Demande enregistrée, livraison dans quelques minutes.", "Saved. It will arrive within minutes."],
   gaveBack: ["تعذّر الفتح، وعادت نقاطك إليك.", "Échec : vos points ont été rendus.", "That didn't work, so your points were returned."],
+  contactAsk: ["رقم هاتفك أو حسابك، لنتواصل معك ونسلّمك الجائزة", "Votre numéro ou compte, pour vous remettre le prix", "Your phone number or account, so we can bring you the prize"],
+  contactOnly: ["لا يراه إلا صاحب المسابقة، ويُمحى بعد التسليم.", "Visible seulement par l'organisateur, effacé après la remise.", "Only the contest owner sees it, and it is erased after delivery."],
+  contactShort: ["اكتب رقمًا أو حسابًا كاملًا.", "Écrivez un numéro ou un compte complet.", "Write a full number or account."],
+  prizeWaiting: ["بانتظار التسليم", "À remettre", "On its way"],
+  willReach: ["مبروك! سنتواصل معك لتسليم الجائزة.", "Félicitations ! Nous vous contacterons pour la remise.", "Congratulations! We will contact you to hand over the prize."],
+  prizeGone: ["نفدت هذه الجائزة.", "Ce prix n'est plus disponible.", "This prize has run out."],
+  alreadyHave: ["هذه عندك بالفعل.", "Vous l’avez déjà.", "You already have this."],
+  leftOver: ["بقي منها {n}", "Il en reste {n}", "{n} left"],
   priceMoved: ["تغيّر السعر، حدّثنا القائمة.", "Le prix a changé, liste actualisée.", "The price changed. The list is updated."],
   topAll: ["المتصدرون", "Classement", "Leaderboard"],
   how1: ["كل إجابة صحيحة تكسبك نقاط السؤال، والأسئلة الأخيرة أغلى. خذ وقتك في القراءة، فالسرعة لا تزيد النقاط.", "Chaque bonne réponse rapporte les points de la question, et les dernières valent plus. Prenez votre temps : la vitesse ne rapporte rien.", "Every right answer earns the question's points, and the last questions are worth more. Take your time: speed earns nothing extra."],
@@ -283,17 +291,25 @@ async function drawRewards() {
   catch { rw.innerHTML = `<p class="muted">${tr("fail")}</p>`; return; }
   pts.innerHTML = `<div class="hub-pts"><div><span class="muted">${tr("myPoints")}</span><b>${nf.format(r.balance)}</b></div>
     ${me.wallet.rank ? `<span class="muted">${tr("rankAll", { n: nf.format(me.wallet.rank) })}</span>` : ""}</div>`;
-  const item = (kind, id, title, sub, cost, owned, art) => {
+  const item = (kind, id, title, sub, cost, owned, art, p = {}) => {
     const short = Math.max(0, cost - r.balance);
     return `<div class="rw-i">${art}<div><h3 dir="auto">${esc(title)}</h3><span class="muted">${nf.format(cost)} ${tr("points")}${sub ? ` · ${sub}` : ""}</span>
       ${owned ? "" : short ? `<div class="rw-bar"><i style="width:${Math.min(100, (r.balance / cost) * 100)}%"></i></div><small class="muted">${tr("missing", { n: nf.format(short) })}</small>` : ""}</div>
-      ${owned ? `<span class="muted">✓ ${tr("owned")}</span>` : short ? "" : `<button class="btn btn-primary btn-sm" data-kind="${kind}" data-id="${esc(id)}" data-cost="${cost}">${tr("open")}</button>`}</div>`;
+      ${owned ? `<span class="muted">${p.waiting ? tr("prizeWaiting") : `✓ ${tr("owned")}`}</span>` : short ? "" : `<button class="btn btn-primary btn-sm" data-kind="${kind}" data-id="${esc(id)}" data-cost="${cost}">${tr("open")}</button>`}
+      ${p.kind === "thing" && !owned && !short ? `<label class="rw-c" hidden>${tr("contactAsk")}<input maxlength="200" dir="auto" autocomplete="tel"><small class="muted">${tr("contactOnly")}</small></label>` : ""}</div>`;
   };
-  rw.innerHTML = `<h2>${tr("rewards")}</h2><div class="rw">${r.books.map((b) => item("book", b.id, b.title, "", b.cost, b.owned,
+  rw.innerHTML = `<h2>${tr("rewards")}</h2><div class="rw">${(r.prizes || []).map((p) => item("prize", p.id, p.name,
+    [esc(p.note), p.kind === "audiobook" ? tr("androidOnly") : "", p.left > 0 && !p.owned ? tr("leftOver", { n: nf.format(p.left) }) : ""].filter(Boolean).join(" · "), p.cost, p.owned,
+    p.picture ? `<img src="${BASE}/prizes/${esc(p.picture)}" alt="" loading="lazy">` : `<span class="ph"></span>`, p)).join("")}
+    ${r.books.map((b) => item("book", b.id, b.title, "", b.cost, b.owned,
     b.cover ? `<img src="${coverUrl(b.cover, 120)}" alt="" loading="lazy">` : `<span class="ph"></span>`)).join("")}
     ${r.widget.cost ? item("widget", "", tr("widget"), tr("androidOnly"), r.widget.cost, r.widget.owned, `<span class="ph">${ICON.phone}</span>`) : ""}</div>`;
   for (const b of rw.querySelectorAll("button[data-kind]")) {
+    const ask = b.parentElement.querySelector(".rw-c");
     b.onclick = async () => {
+      if (ask && ask.hidden) { ask.hidden = false; ask.querySelector("input").focus(); return; }
+      const contact = ask ? ask.querySelector("input").value.trim() : "";
+      if (ask && contact.length < 6) { toast(tr("contactShort")); return; }
       if (!b.dataset.sure) { // points are earned over weeks: one tap must not spend them
         b.dataset.sure = 1;
         b.textContent = tr("sure", { n: nf.format(b.dataset.cost) });
@@ -302,9 +318,9 @@ async function drawRewards() {
       }
       b.disabled = true;
       try {
-        const x = await call("/redeem", { method: "POST", body: { kind: b.dataset.kind, book: b.dataset.id, cost: Number(b.dataset.cost) } });
-        toast(tr({ done: "got", pending: "gotSoon", refunded: "gaveBack" }[x.status]));
-      } catch (e) { toast(tr(e.code === "price_changed" ? "priceMoved" : "fail")); }
+        const x = await call("/redeem", { method: "POST", body: { kind: b.dataset.kind, book: b.dataset.id, cost: Number(b.dataset.cost), ...(contact && { contact }) } });
+        toast(tr({ done: "got", pending: "gotSoon", refunded: "gaveBack", waiting: "willReach" }[x.status]));
+      } catch (e) { toast(tr({ price_changed: "priceMoved", prize_gone: "prizeGone", need_contact: "contactShort", already_owned: "alreadyHave", already_redeemed: "alreadyHave" }[e.code] || "fail")); }
       drawRewards();
     };
   }
