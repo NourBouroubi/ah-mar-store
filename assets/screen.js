@@ -6,6 +6,7 @@
 
 import { CFG, esc } from "/assets/app.js?v=20261224a";
 import { crowds, lamps, score, clashScore, fives, championSide } from "/assets/duel.js?v=20261225e";
+import { Film } from "/assets/ads.js?v=20261230a";
 import { Arena, fruit, loadSounds, playSound } from "/assets/arena.js?v=20261225e";
 
 const BASE = CFG.endpoint.replace(/\/v1$/, "/quiz");
@@ -25,6 +26,7 @@ studio.innerHTML = `<div class="s-net" id="net" role="status" hidden>انقطع 
   <div class="s-seeds" id="seeds" role="img"></div>
   <div class="w-main" id="main"></div>
   <div class="w-stats" id="stats"></div>
+  <ol class="w-talk" id="talk" aria-hidden="true"></ol>
   <div class="w-rind"><svg class="s-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="c" d="M0 0Q50 156 100 0V100H0Z"/><path class="g" d="M0 22Q50 178 100 22V101H0Z"/></svg><p id="invite"></p></div>
   <div class="s-floats" id="floats" aria-hidden="true"></div>`;
 
@@ -77,6 +79,8 @@ function hear(m) {
       if (bestRtt === Infinity) offset = m.now - Date.now();
       state = m;
       if (m.teams && audio) loadSounds(audio);
+      if (!m.chat) clearTalk();
+      film.follow(m.ad);
       draw();
       break;
     case "count":
@@ -92,6 +96,7 @@ function hear(m) {
       if (state?.duel) { shoves(state.duel, m.duel); state.duel = m.duel; draw(); }
       break;
     case "chat":
+      hearTalk(m);
       if (m.re) floats(m.re);
       break;
     case "idle":
@@ -99,9 +104,50 @@ function hear(m) {
       $("net").hidden = true;
       // The last standings stay up until the next contest starts.
       if (state?.phase !== "finished") state = null;
+      clearTalk();
+      film.follow(null);
       draw();
       break;
   }
+}
+
+/* ---- the film, and what the room says ---- */
+
+const film = new Film({ base: `${BASE}/ads`, now: serverNow, label: "إشهار" });
+studio.append(film.box);
+
+// Comments come one by one, so that who watches the broadcast can read them;
+// what the presenter deletes leaves at once, shown or waiting.
+let waiting = [], talkTimer = null;
+const KEEP = 6;
+function clearTalk() { waiting = []; $("talk").replaceChildren(); studio.classList.remove("talking"); }
+function hearTalk(m) {
+  if (m.all) clearTalk();
+  const gone = new Set(m.del || []);
+  if (gone.size) {
+    waiting = waiting.filter((c) => !gone.has(c.i));
+    for (const li of [...$("talk").children]) if (gone.has(Number(li.dataset.i))) li.remove();
+  }
+  waiting.push(...m.add.filter((c) => !$("talk").querySelector(`[data-i="${c.i}"]`)));
+  if (m.all) while (waiting.length > KEEP) waiting.shift();
+  // A room that writes faster than anyone reads: the newest matter.
+  if (waiting.length > 12) waiting = waiting.slice(-12);
+  if (!talkTimer) nextTalk();
+}
+function nextTalk() {
+  talkTimer = null;
+  const c = waiting.shift();
+  if (!c) { studio.classList.toggle("talking", $("talk").childElementCount > 0); return; }
+  const li = document.createElement("li");
+  li.dataset.i = c.i;
+  if (c.h) li.className = "h";
+  li.innerHTML = `<b dir="auto">${esc(c.h ? c.n || "المقدّم" : short(c.n))}</b> <span dir="auto">${esc(c.x)}</span>`;
+  studio.classList.add("talking");
+  const box = $("talk"), h = box.scrollHeight;
+  box.append(li);
+  while (box.childElementCount > KEEP) box.firstChild.remove();
+  if (!still.matches && h) li.animate([{ transform: "translateY(60%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  talkTimer = setTimeout(nextTalk, waiting.length > 6 ? 350 : waiting.length > 2 ? 700 : 1100);
 }
 
 /* ---- what is on the screen ---- */

@@ -9,6 +9,7 @@
 
 import { CFG, api, getUser, coverUrl, openInAppUrl, signInWithGoogle, esc, toast, ICON, t, lang } from "/assets/app.js?v=20261224a";
 import { crowds, lamps, score, clashScore, fives, championSide } from "/assets/duel.js?v=20261225e";
+import { Film } from "/assets/ads.js?v=20261230a";
 import { Arena, fruit, loadSounds, playSound } from "/assets/arena.js?v=20261225e";
 
 const BASE = CFG.endpoint.replace(/\/v1$/, "/quiz");
@@ -107,6 +108,9 @@ const L = {
   tapOne: ["خذ وقتك. النقاط نفسها حتى آخر ثانية.", "Prenez votre temps. Les points sont les mêmes jusqu'à la fin.", "Take your time. The points are the same to the last second."],
   sent: ["وصلت. يمكنك تغييرها حتى ينتهي الوقت.", "Reçue. Vous pouvez la changer jusqu'à la fin du temps.", "It is in. You can change it until time is up."],
   lateChange: ["انتهى الوقت قبل التغيير، فبقيت إجابتك السابقة.", "Temps écoulé avant le changement : votre première réponse reste.", "Time ran out before the change, so your earlier answer stands."],
+  checking: ["نتحقق من حسابك، لحظة…", "Vérification de votre compte…", "Checking your account, one moment…"],
+  adWord: ["إشهار", "Publicité", "Ad"],
+  adSound: ["اضغط لتشغيل الصوت", "Touchez pour le son", "Tap for sound"],
   sending: ["نرسل إجابتك…", "Envoi de votre réponse…", "Sending your answer…"],
   locked: ["انتهى الوقت. من أصاب؟", "Temps écoulé. Qui a trouvé ?", "Time's up. Who got it?"],
   missed: ["لم تُجب عن هذا السؤال.", "Vous n'avez pas répondu à cette question.", "You didn't answer this one."],
@@ -367,7 +371,7 @@ function enter() {
       <div id="s-joker" role="img" aria-label="${tr("joker")}" hidden>${slice()}</div><div class="s-score" id="s-score" hidden><b id="s-pts">0</b><small id="s-rank"></small></div>
       <button class="s-out" id="s-out">${tr("leave")}</button></div>
     <div class="s-seeds" id="s-seeds" role="img"></div>
-    <div class="s-net" id="s-net" role="status" hidden>${tr("reconnect")}</div>
+    <div class="s-net" id="s-net" role="status" hidden>${tr("reconnect")}</div><div class="s-net" id="s-check" role="status" hidden>${tr("checking")}</div>
     <div class="s-entry" id="s-entry" hidden></div>
     <button class="s-net s-sound" id="s-sound" hidden></button>
     <div class="s-stage"><div class="s-body" id="s-body"><div class="spinner" style="margin:auto"></div></div></div>
@@ -389,6 +393,10 @@ function enter() {
   for (const b of studio.querySelectorAll("[data-r]")) b.onclick = () => react(Number(b.dataset.r));
   fit();
   unlockAudio(); // inside the tap, or iPhone Safari stays silent
+  held = "";
+  film.want = film.key = "";
+  studio.append(film.box);
+  film.unlock();
   connect();
   wake();
 }
@@ -399,6 +407,7 @@ function exit() {
   ws?.close();
   ws = null;
   hush();
+  film.stop();
   lamp?.release().catch(() => {});
   lamp = null;
   renderHub();
@@ -423,7 +432,11 @@ async function connect(fresh = false) {
   if (!inside) return;
   const s = ws = new WebSocket(BASE.replace(/^http/, "ws") + "/ws");
   let pings = null, beat = null;
+  // A dead line can keep a new connection waiting for a minute.
+  const slow = setTimeout(() => { if (s === ws && s.readyState === 0) { s.onclose = null; s.close(); again(); } }, state && hurry() ? 4000 : 12000);
   s.onopen = () => {
+    clearTimeout(slow);
+    heardAt = askedAt = performance.now();
     s.send(JSON.stringify({ t: "hello", token: cred || "" }));
     bestRtt = Infinity;
     const ping = () => s.readyState === 1 && s.send(JSON.stringify({ t: "ping", at: Date.now() }));
@@ -431,12 +444,33 @@ async function connect(fresh = false) {
     pings = setInterval(() => { ping(); if (++n >= 5) clearInterval(pings); }, 350);
     beat = setInterval(ping, 20000);
   };
-  s.onmessage = (e) => { if (s === ws) hear(JSON.parse(e.data)); };
+  s.onmessage = (e) => { if (s === ws) { heardAt = performance.now(); hear(JSON.parse(e.data)); } };
   s.onclose = () => {
+    clearTimeout(slow);
     clearInterval(pings); clearInterval(beat);
     if (s === ws && inside) again();
   };
 }
+
+/* On a phone line that died without a word a tap goes nowhere. While a question
+   runs the server is asked all the time, and a silence, or a tap nobody
+   confirms, opens a new connection long before the time is up. */
+let heardAt = 0, askedAt = 0, tapAt = 0, renewedAt = -9999, renewals = 0, denied = 0, held = "";
+const hurry = () => Boolean(state) && (["ready", "open"].includes(stage()) || sending());
+function renew(fresh = false) {
+  renewals++;
+  renewedAt = performance.now();
+  if (ws) { ws.onclose = null; ws.close(); }
+  clearTimeout(retryTimer);
+  connect(fresh);
+}
+setInterval(() => {
+  if (!inside || ws?.readyState !== 1 || !hurry()) return;
+  const now = performance.now();
+  if (now - askedAt > 1200) { askedAt = now; send({ t: "ping", at: Date.now() }); }
+  if (!(sending() && now - tapAt > 1500) && now - heardAt < 3500) return;
+  if (renewals < 4 && now - renewedAt > 2500) renew();
+}, 100);
 
 const send = (m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 
@@ -444,7 +478,7 @@ function again() {
   $("s-net").hidden = false;
   clearTimeout(retryTimer);
   // Spread out: if the server restarted, everyone is doing this at once.
-  retryTimer = setTimeout(connect, Math.min(8000, 400 * 2 ** retry++) * (0.5 + Math.random()));
+  retryTimer = setTimeout(connect, Math.min(hurry() ? 700 : 8000, 400 * 2 ** retry++) * (0.5 + Math.random()));
 }
 
 // A phone coming back from a call or the lock screen should not wait for its
@@ -458,8 +492,15 @@ document.addEventListener("visibilitychange", () => {
 function hear(m) {
   switch (m.t) {
     case "auth":
-      if (m.ok) token = m.token;
+      if (m.ok) { token = m.token; denied = 0; $("s-check").hidden = true; }
       else if (token) { ws.onclose = null; ws.close(); connect(true); }
+      else {
+        // Signed in, but the check failed. Staying like this would leave keys
+        // that press and answers that are refused.
+        $("s-check").hidden = false;
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(() => { ws.onclose = null; ws.close(); connect(true); }, Math.min(8000, 1500 * 2 ** denied++));
+      }
       break;
     case "pong": {
       const rtt = Date.now() - m.at;
@@ -470,7 +511,7 @@ function hear(m) {
       retry = 0;
       $("s-net").hidden = true;
       if (bestRtt === Infinity) offset = m.now - Date.now();
-      if (state && (state.game !== m.game || state.q?.i !== m.q?.i)) { tapped = null; jokerSent = false; if (me) me.choice = me.gained = me.cut = undefined; }
+      if (state && (state.game !== m.game || state.q?.i !== m.q?.i)) { tapped = null; jokerSent = false; renewals = 0; if (me) me.choice = me.gained = me.cut = undefined; }
       if (state && state.game !== m.game) { results = {}; rankBefore = null; }
       state = m;
       if (m.teams && audioCtx) loadSounds(audioCtx);
@@ -480,6 +521,8 @@ function hear(m) {
       if (m.channel && m.phase !== "finished") sound(m);
       // A tap whose reply was lost with the connection is sent again.
       if (sending() && m.q?.i === tapped.q) sendTap();
+      film.follow(m.ad);
+      if (held && m.ad?.id === held) send({ t: "ad", x: held });
       if (jokerSent && m.phase === "open") send({ t: "joker", q: m.q.i });
       break;
     case "me":
@@ -515,7 +558,10 @@ function hear(m) {
       if (m.q === state?.q?.i) {
         if (me) me.choice = m.have >= 0 ? m.have : undefined;
         // Only the reply to the latest tap settles it.
-        if (tapped && m.c === tapped.c) tapped.r = m.r;
+        if (tapped && m.c === tapped.c) {
+          // The tap is kept and goes out again once the account is known.
+          if (m.r === "sign_in" && renewals < 4) { token = null; renew(true); } else tapped.r = m.r;
+        }
         draw();
       }
       break;
@@ -563,10 +609,10 @@ setInterval(() => { if (inside) drawEntry(); }, 250);
 
 /* ---- the answer: it can change until time is up ---- */
 
-const sending = () => tapped && tapped.r === null && state.phase === "open";
+const sending = () => Boolean(tapped) && tapped.r === null && ["open", "locked"].includes(state?.phase);
 const choice = () => (sending() ? tapped.c : me?.choice ?? null);
 
-function sendTap() { send({ t: "answer", q: tapped.q, c: tapped.c, ms: tapped.ms }); }
+function sendTap() { tapAt = performance.now(); send({ t: "answer", q: tapped.q, c: tapped.c, ms: tapped.ms }); }
 
 function tap(c) {
   if (stage() !== "open" || benched() || c === choice() || me?.cut?.includes(c)) return;
@@ -594,6 +640,8 @@ function shoves(before, now) {
   const n = (d, k) => d[k].filter((f) => f.done).length, lean = n(now, "m") - n(now, "w");
   for (const k of ["m", "w"]) if (n(now, k) > n(before, k)) arena.bump(k, lean);
 }
+
+const film = new Film({ base: `${BASE}/ads`, now: () => serverNow(), label: tr("adWord"), ask: tr("adSound"), held: (id) => { held = id; send({ t: "ad", x: id }); } });
 
 let wantSide = null, sideBefore = "", repick = false;
 const sideNames = { m: tr("men"), w: tr("women") };
@@ -879,7 +927,12 @@ function drawQuestion(body, st, q, mine, fresh) {
     body.innerHTML = `<div class="q-top"><h2 dir="auto" style="--fs:${textSize(q.text)}px">${esc(q.text)}</h2>
         <div class="q-ribbon" id="clock" role="timer"><i></i><span></span></div></div>${q.duel ? `<div class="a-slot" id="a-slot"></div>` : ""}<div id="q-duel"></div>
       <div class="q-opts"><button class="key j-key" id="j-key" hidden>${slice()}<span>${tr(q.options.length > 3 ? "jokerUse" : "jokerUse1")}</span></button>${q.options.map((o, i) => `<button class="key" data-i="${i}"><b>${KEYS[i]}</b><span dir="auto">${esc(o)}</span></button>`).join("")}<p class="s-note" id="s-note" role="status"></p></div>`;
-    for (const b of body.querySelectorAll("[data-i]")) b.onclick = () => tap(Number(b.dataset.i));
+    for (const b of body.querySelectorAll("[data-i]")) {
+      b.onclick = () => tap(Number(b.dataset.i));
+      // As the finger lands, not when it lifts: a thumb that slides, or lifts
+      // after the bell, still counts. Where the page scrolls it may mean that.
+      b.onpointerdown = () => { const p = body.parentElement; if (p.scrollHeight <= p.clientHeight + 1) tap(Number(b.dataset.i)); };
+    }
     $("j-key").onclick = useJoker;
     seat("rest");
   }
@@ -898,7 +951,7 @@ function drawQuestion(body, st, q, mine, fresh) {
   const late = tapped && ["closed", "early"].includes(tapped.r);
   const back = state.returns || 0;
   $("s-note").textContent = q.duel && benched() ? tr("cheer") : benched() && !watching() ? (back > q.n ? tr("chance", { n: nf.format(back) }) : tr("outForGood"))
-    : tr(watching() ? "watchNote" : late ? (mine == null ? "tooLate" : "lateChange") : !open ? (mine == null ? "missed" : "locked") : mine == null ? (me?.place === "out" ? "returnNote" : cut.length ? "jokerDone" : "tapOne") : sending() ? "sending" : "sent");
+    : tr(watching() ? "watchNote" : late ? (mine == null ? "tooLate" : "lateChange") : sending() ? "sending" : !open ? (mine == null ? "missed" : "locked") : mine == null ? (me?.place === "out" ? "returnNote" : cut.length ? "jokerDone" : "tapOne") : "sent");
   clock();
 }
 

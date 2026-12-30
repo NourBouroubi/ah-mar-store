@@ -266,3 +266,11 @@ body.in-studio { overflow: hidden; }
 @media (max-height: 700px) { .studio .s-pick h1 { font-size: 1.6rem; } .pick { margin: 12px 0 14px; } .studio .pick button { min-height: 76px; font-size: 1.35rem; } .pick .fruit { width: 46px; height: 46px; } .studio .s-duel h1 { font-size: 1.5rem; } .fives { margin-top: 8px; } .fives li { min-height: 30px; } .fives header { padding-block: 4px; } .fives footer { padding-block: 2px 6px; } .key { min-height: 48px; margin-bottom: 9px; } .studio .q-opts .key { font-size: 1rem; } .q-opts { padding-top: 8px; } }
 @media (max-height: 600px) { .s-fall .slice { width: 84px; height: 84px; } .studio .s-fall h2 { font-size: 1.7rem; margin-top: 4px; } .studio .s-fall .tally { margin: 10px 0; } .tally.big div { padding: 5px 4px; } .tally.big b { font-size: 1.8rem; } .studio .q-opts .key { min-height: 44px; padding-block: 5px; margin-bottom: 8px; line-height: 1.3; } .studio .q-opts .j-key { margin-bottom: 12px; } .q-ribbon { height: 80px; } .q-opts { padding-top: 4px; } .s-body.ask { padding-bottom: 4px; } }
 @media (hover: hover) { .key:hover:not([disabled]):not(.picked) { background: #fffaf0; } .studio button, .key { cursor: pointer; } }
+
+/* The presenter's film, over everything. */
+.film { position: absolute; inset: 0; z-index: 20; background: #000; display: grid; place-items: center; }
+.film[hidden] { display: none; }
+.film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.film span { position: absolute; top: calc(12px + env(safe-area-inset-top)); inset-inline-start: 12px; padding: 4px 12px; border-radius: 8px; background: var(--seed); color: var(--page); font-weight: 700; font-variant-numeric: tabular-nums; }
+.film button { position: absolute; bottom: 48px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--page); color: var(--seed); font: inherit; font-weight: 700; }
+.film button[hidden] { display: none; }

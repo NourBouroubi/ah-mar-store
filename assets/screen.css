@@ -123,3 +123,27 @@ html:has(.board) { font-size: min(4vw, 1.85svh); }
   .board .w-mid .crowds { width: 30rem; margin-top: .6rem; } .board .crowds b { font-size: 1.6rem; display: inline; margin-inline-end: .5rem; } .board .crowds span { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) { .board * { animation: none !important; transition: none !important; } }
+
+/* What the room says: the newest at the bottom, the older ones leave upwards. */
+.w-talk { list-style: none; margin: 0; padding: 0 1.2rem; display: none; flex-direction: column; justify-content: flex-end; gap: .35rem; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 1.4rem); mask: linear-gradient(transparent, #000 1.4rem); }
+.talking .w-talk { display: flex; }
+.w-talk li { flex: none; font-size: 1.15rem; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.w-talk b { color: #ffd9a8; font-weight: 700; margin-inline-end: .3rem; }
+.w-talk .h { background: var(--seed); border-radius: .7rem; padding: .2rem .8rem; }
+.board.dark .w-talk .h { background: var(--flesh-deep); }
+.board .film { cursor: none; } .board .film span { top: 1.2rem; font-size: 1.1rem; }
+@media (orientation: portrait) {
+  .w-talk { flex: none; height: 10.4rem; margin-top: .3rem; }
+  .board.talking .w-rind { height: 17svh; padding-top: 2.7rem; }
+  .board.talking[data-st="reveal"] .w-stats div:not(.lead) { display: none; } .board.talking[data-st="reveal"] .w-stats { grid-template-columns: 1fr; padding-block: .6rem .2rem; } .board.talking[data-st="reveal"] .w-stats .lead b { font-size: 2rem; } .board.talking[data-st="reveal"] .w-stats .lead { display: flex; align-items: center; justify-content: center; gap: .8rem; }
+  .board.talking[data-st="reveal"] .w-talk { height: 7.4rem; }
+  .board.talking[data-st="lobby"] .s-face { width: 6rem; height: 6rem; } .board.talking[data-st="lobby"] .w-count { font-size: 5.4rem; line-height: 1; }
+}
+@media (orientation: landscape) {
+  .board.talking { grid-template: "top top" auto "main stats" auto "main talk" 1fr "rind rind" auto / 1fr 21rem; }
+  .w-talk { grid-area: talk; min-height: 0; padding: .8rem 0 0 2rem; }
+  .board.talking .w-main { grid-column: 1; grid-row: 2 / 4; }
+  .board.talking .w-stats { align-content: start; }
+  .board.talking[data-st="reveal"] .w-stats div:not(.lead) { display: none; }
+  .board.talking .fives { width: auto; } .board.talking .a-slot.big { margin-inline: 0; }
+}
