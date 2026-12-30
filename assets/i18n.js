@@ -94,7 +94,7 @@ const D = {
   },
   securePaddle: { ar: "دفع آمن عبر Paddle", fr: "Paiement sécurisé via Paddle", en: "Secure payment by Paddle" },
   pay: { ar: "ادفع", fr: "Payer", en: "Pay" },
-  securePay: { ar: "دفع آمن عبر Chargily", fr: "Paiement sécurisé via Chargily", en: "Secure payment by Chargily" },
+  securePay: { ar: "دفع آمن عبر SlickPay", fr: "Paiement sécurisé via SlickPay", en: "Secure payment by SlickPay" },
   instant: { ar: "يصل الكتاب فوراً", fr: "Livraison immédiate", en: "Instant delivery" },
   iosShort: { ar: "على iPhone وiPad يمكنك شراء هذا الكتاب من داخل التطبيق عبر App Store.", fr: "Sur iPhone et iPad, vous pouvez acheter ce livre dans l'application via l'App Store.", en: "On iPhone and iPad, you can buy this book inside the app through the App Store." },
   payFail: { ar: "تعذّر بدء الدفع. حاول مرة أخرى بعد قليل.", fr: "Impossible de lancer le paiement. Réessayez dans un instant.", en: "Couldn't start the payment. Please try again shortly." },
