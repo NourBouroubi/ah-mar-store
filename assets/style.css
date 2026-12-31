@@ -43,6 +43,9 @@ main { flex: 1; }
   border-bottom: 1px solid var(--line);
 }
 .top .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
+.nav-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -10px -6px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink); }
+.nav-icon svg { width: 24px; height: 24px; }
+[dir="ltr"] #nav-back svg { transform: scaleX(-1); }
 .brand { flex: none; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
 .brand img { width: 36px; height: 36px; flex: none; }
 .brand small { display: block; font-weight: 500; font-size: .72rem; color: var(--ink-3); line-height: 1; }
@@ -338,8 +341,23 @@ main { flex: 1; }
 .paper-link b { display: block; font-size: .95rem; }
 .paper-link small { color: #b9afa3; font-size: .82rem; }
 
-/* The smallest phones: everything in the header still fits. */
+/* On a phone the language is a small button, so that everything in the header fits. */
+.lang-pick b, .slim, #nav-user[hidden] { display: none; }
+@media (max-width: 520px) {
+  .lang-pick { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+  .lang-pick b { display: block; font-size: .9rem; }
+  .top .lang-pick select { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; padding: 0; opacity: 0; font-size: 16px; }
+  .lang-pick:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+  .top .wrap, .top:has(#nav-quiz:not([hidden])) .wrap { gap: 8px; }
+  .top .nav-live { padding: 6px 2px; gap: 4px; font-size: .95rem; }
+  .wide { display: none; } .slim { display: inline; }
+}
+@media (max-width: 420px) {
+  .top:has(#nav-quiz:not([hidden])):has(.nav-icon) .nav-live:not(.on) i { display: none; }
+  .top:has(#nav-quiz:not([hidden])) .user-chip { padding: 5px; }
+}
 @media (max-width: 350px) {
   .top .wrap, .top:has(#nav-quiz:not([hidden])) .wrap { gap: 5px; padding-inline: 8px; }
-  .top .lang-pick select { max-width: 74px; }
+  .top:has(#nav-back):has(#nav-quiz:not([hidden])) .brand { display: none; }
 }
+@media (max-width: 380px) { .toolbar .search { min-width: 0; } }

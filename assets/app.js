@@ -2,7 +2,7 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231c";
+import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231d";
 export { t, lang, onIphone };
 
 export const CFG = {
@@ -169,8 +169,7 @@ function normalizeBook(b) {
     price: Math.round(Number(b.price) || 0),
     pages: Number(b.page_count) || 0,
     isbn: b.isbn_number || "",
-    // Text books open in the web reader; the few PDFs only in the app.
-    web: String(b.file || "").startsWith("ysb_"),
+    web: Boolean(b.file), // opens in the web reader, as text or as pages
     author: b.author && typeof b.author === "object" ? b.author.name : "",
     category: b.category && typeof b.category === "object" ? b.category : null,
     createdAt: b.$createdAt,
@@ -266,6 +265,8 @@ export function toast(message) {
 
 export const ICON = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
@@ -285,16 +286,26 @@ export async function mountLayout() {
   const top = document.getElementById("top");
   if (top) {
     top.className = "top";
+    // Installed on the home screen there is no browser bar: back and refresh are ours.
+    const home = /^\/(index\.html)?$/.test(location.pathname), alone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
     top.innerHTML = `<div class="wrap">
+      ${home ? "" : `<button class="nav-icon" id="nav-back" aria-label="${t("goBack")}">${ICON.back}</button>`}
+      ${alone && location.pathname !== "/account.html" ? `<button class="nav-icon" id="nav-again" aria-label="${t("refresh")}">${ICON.again}</button>` : ""}
       <a class="brand" href="/"><img src="/assets/logo-192.png" alt="" width="36" height="36"><div>${lang === "ar" ? "أحمر" : "Ahmar"}<small>${t("store")}</small></div></a>
       <div class="spacer"></div>
       <a class="nav-live" id="nav-quiz" href="/quiz.html" hidden><i></i>${t("quiz")}</a>
       <a class="nav-live" id="nav-live" href="/live.html"><i></i>${t("live")}</a>
-      <label class="lang-pick"><span class="sr">Language</span>
+      <label class="lang-pick"><b aria-hidden="true">${{ ar: "ع", fr: "FR", en: "EN" }[lang]}</b>
         <select id="lang" aria-label="Language">${Object.entries(LANGS).map(([c, n]) => `<option value="${c}" ${c === lang ? "selected" : ""}>${n}</option>`).join("")}</select>
       </label>
-      <a id="nav-user" class="btn btn-ghost btn-sm" href="/account.html">${t("signIn")}</a>
+      <a id="nav-user" class="btn btn-ghost btn-sm" href="/account.html"${location.pathname === "/account.html" ? " hidden" : ""} aria-label="${t("signIn")}"><span class="wide">${t("signIn")}</span><span class="slim">${t("signInShort")}</span></a>
     </div>`;
+    document.getElementById("nav-again")?.addEventListener("click", () => location.reload());
+    if (!home) document.getElementById("nav-back").onclick = () => {
+      // Back to the store page the visitor came from; never into the reader, a payment page or a sign-in.
+      let from = ""; try { const u = new URL(document.referrer); if (u.origin === location.origin) from = u.pathname; } catch { /* opened directly */ }
+      if (/^\/((index|account|book|live|quiz)\.html)?$/.test(from) && from !== location.pathname && history.length > 1) history.back(); else location.href = "/";
+    };
     document.getElementById("lang").onchange = (e) => setLang(e.target.value);
     // Pulse the Live link while something is on air.
     api(`/databases/${CFG.db}/collections/live_streams/documents`, {

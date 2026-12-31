@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>قارئ أحمر</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#f8efdf">
+  <meta name="theme-color" content="#f5e9d3">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="أحمر">
@@ -15,40 +15,42 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Scheherazade+New:wght@400;700&family=Cairo:wght@400;700&family=Tajawal:wght@400;700&display=swap">
-  <link rel="stylesheet" href="/assets/read.css?v=20261231c">
+  <link rel="stylesheet" href="/assets/read.css?v=20261231d">
 </head>
 <body>
-  <header><a href="/account.html" aria-label="رجوع إلى مكتبتي">→</a><h1 id="title"></h1><span id="where"></span></header>
-  <div id="stage"><canvas id="page" tabindex="0" aria-label="صفحة القراءة"></canvas><div id="toast" role="status"></div></div>
+  <header><a href="/account.html" aria-label="رجوع إلى مكتبتي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>مكتبتي</span></a><h1 id="title"></h1><span id="where"></span></header>
+  <div id="stage"><canvas id="page" tabindex="0" aria-label="صفحة القراءة"></canvas><div id="sheet" tabindex="0" hidden></div>
+    <div id="back" hidden><button id="backGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>عودة إلى موضعي</button><button id="results">النتائج</button><button id="backOff" aria-label="إخفاء"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="toast" role="status"></div></div>
   <div id="bar"><i></i></div>
-  <div id="thread" hidden><span id="threadText"></span><button id="threadOff">إلغاء</button></div>
   <nav id="tools">
-    <button id="index">الفهرس</button>
-    <button id="search">بحث</button>
-    <button id="mark" aria-pressed="false">علامة</button>
-    <button id="auto" aria-pressed="false">تلقائي</button>
-    <button id="look">خيارات</button>
+    <button id="index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الفهرس</button>
+    <button id="search" data-text><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>بحث</button>
+    <button id="zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM8 11h6M11 8v6"/></svg>تكبير</button>
+    <button id="mark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>علامة</button>
+    <button id="auto" data-text aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>تلقائي</button>
+    <button id="look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></svg>خيارات</button>
   </nav>
 
-  <dialog id="pick"><h2>ماذا تريد أن تفعل؟</h2><p id="picked"></p>
-    <button class="main" id="toCard">بطاقة اقتباس</button>
-    <button id="toNote">ملاحظة</button>
-    <div class="row" id="inks" role="group" aria-label="تظليل"></div>
-    <button data-close>إغلاق</button></dialog>
+  <div id="sel" role="toolbar" aria-label="النص المحدد" hidden>
+    <div class="row"><button class="main" id="toCard"><svg viewBox="0 0 24 24" aria-hidden="true" class="full"><path d="M7.170 17c.51 0 .98-.29 1.200-.74l1.420-2.840c.14-.28.21-.58.21-.89V8c0-.55-.45-1-1-1H5c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h2l-1.030 2.060c-.45.89.2 1.940 1.200 1.940zm10 0c.51 0 .98-.29 1.200-.74l1.420-2.840c.14-.28.21-.58.21-.89V8c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h2l-1.030 2.060c-.45.89.2 1.940 1.200 1.940z"/></svg>اقتباس</button><button id="more">+ جملة</button><button id="toNote">ملاحظة</button><button id="selOff" aria-label="إلغاء التحديد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="row"><div class="dots" id="inks" role="group" aria-label="تظليل"></div><button id="unlight">إزالة التظليل</button><span id="count"></span></div></div>
 
-  <dialog id="card"><img id="cardImg" alt="بطاقة الاقتباس">
-    <div class="row" id="cardLooks" role="group" aria-label="لون البطاقة"></div>
-    <button class="main" id="share">مشاركة الصورة</button>
-    <button data-close>إغلاق</button></dialog>
+  <dialog id="card"><canvas id="cardView" aria-label="بطاقة الاقتباس"></canvas>
+    <div class="tray"><p>مرّر إصبعك على الكلمات لتظليلها</p><div class="dots" id="brushes" role="group" aria-label="لون التظليل"></div>
+      <div class="row"><button id="paintAll">تظليل الكل</button><button id="paintNone">مسح</button></div></div>
+    <div class="tray"><p>لون البطاقة</p><div class="dots" id="grounds" role="group" aria-label="لون البطاقة"></div></div>
+    <div class="row"><button data-close>إلغاء</button><button class="main" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4 4 4-4 4 4M6 12v8h12v-8"/></svg>مشاركة الاقتباس</button></div></dialog>
 
-  <dialog id="toc"><div class="row tabs"><button data-tab="chapters">الفصول</button><button data-tab="marks">العلامات</button><button data-tab="lights">التظليل</button></div>
-    <div id="list"></div><button data-close>إغلاق</button></dialog>
+  <dialog id="toc"><div class="head"><h2>الفهرس</h2><button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="row tabs"><button data-tab="chapters">الفصول</button><button data-tab="marks">العلامات</button><button data-tab="lights" data-text>التظليل</button></div>
+    <div id="list"></div></dialog>
 
-  <dialog id="find" class="top"><form id="findForm" class="row"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="ابحث في الكتاب" placeholder="ابحث في الكتاب"><button class="main">بحث</button></form>
-    <div id="hits"></div><button data-close>إغلاق</button></dialog>
+  <dialog id="find" class="top"><div class="head"><h2>البحث في الكتاب</h2><button data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>إلغاء البحث</button></div>
+    <form id="findForm" class="row"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="ابحث في الكتاب" placeholder="كلمة أو عبارة"><button class="main">بحث</button></form>
+    <div id="hits"></div></dialog>
 
-  <dialog id="note" class="top"><h2>ملاحظتك</h2><p id="noteOn"></p><textarea id="noteText" rows="4" maxlength="1000" aria-label="الملاحظة"></textarea>
-    <div class="row"><button class="main" id="noteSave">حفظ</button><button data-close>إلغاء</button></div></dialog>
+  <dialog id="note" class="top"><div class="head"><h2>ملاحظتك</h2><button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="noteOn"></p><textarea id="noteText" rows="4" maxlength="1000" aria-label="الملاحظة"></textarea>
+    <button class="main" id="noteSave">حفظ</button></dialog>
 
   <dialog id="say"><h2 id="sayTitle"></h2><p id="sayText"></p><div class="row" id="sayDo"></div></dialog>
 
@@ -56,25 +58,24 @@
     <div id="ask"><p>قبل أن تبدأ...</p><h2>كيف تشعر الآن؟</h2><p>لكل حالٍ إهداء كُتب لها</p><div id="moods"></div><button data-close>تخطَّ</button></div>
     <div id="given" hidden><p>إهداء خاص لك</p><h2 id="dediTo"></h2><p id="dediText"></p><p id="dediMood"></p><p>مع تحيات يَّاش</p><p id="dediDay"></p><button class="main" data-close>ابدأ القراءة</button></div></dialog>
 
-  <dialog id="looks">
+  <dialog id="looks"><div class="head"><h2>خيارات القراءة</h2><button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <h2>الخلفية</h2><div class="row" id="papers"></div>
     <h2>أصوات القراءة</h2><div class="row" id="sounds"></div>
-    <h2>الخط</h2><div class="row" id="fonts"></div>
+    <div class="words" data-text><h2>الخط</h2><div class="row" id="fonts"></div>
     <label>حجم الخط<input id="size" type="range" min="18" max="34"></label>
     <label>الأسطر الواضحة<input id="rows" type="range" min="3" max="7"></label>
     <label>سرعة الحركة التلقائية<input id="speed" type="range" min="60" max="320" step="5"></label>
     <h2>تباعد الأسطر</h2><div class="row" id="gaps"></div>
     <h2>الهوامش</h2><div class="row" id="margins"></div>
-    <h2>الخلفية</h2><div class="row" id="papers"></div>
-    <button id="dediAgain">إهداء الكتاب</button>
+    </div><button id="dediAgain" data-text>إهداء الكتاب</button>
     <button id="how">تثبيت القارئ على الآيفون</button>
-    <div class="item"><span class="go" id="account"></span><button id="library">مكتبتي</button></div>
-    <button data-close>إغلاق</button></dialog>
+    <div class="item"><span class="go" id="account"></span><button id="library">مكتبتي</button></div></dialog>
 
   <dialog id="install"><img src="/assets/apple-touch-icon.png" alt="" width="72" height="72"><h2>ثبّت القارئ على هاتفك</h2>
     <ol><li>افتح هذه الصفحة في سفاري.</li>
       <li>اضغط زر المشاركة <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>، وقد تجده داخل زر النقاط الثلاث.</li>
       <li>اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li></ol>
     <button class="main" data-close>فهمت</button></dialog>
-  <script type="module" src="/assets/read.js?v=20261231c"></script>
+  <script type="module" src="/assets/read.js?v=20261231d"></script>
 </body>
 </html>

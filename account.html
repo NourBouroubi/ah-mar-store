@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/style.css?v=20261230c">
+  <link rel="stylesheet" href="/assets/style.css?v=20261231d">
 </head>
 <body>
   <header id="top"></header>
@@ -20,7 +20,7 @@
   <footer id="foot"></footer>
 
   <script type="module">
-    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, loadApple, signInWithApple, sendEmailCode, verifyEmailCode, signOut, coverUrl, readUrl, onIphone, openInAppUrl, bookUrl, esc, toast, ICON, t } from "/assets/app.js?v=20261231c";
+    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, loadApple, signInWithApple, sendEmailCode, verifyEmailCode, signOut, coverUrl, readUrl, onIphone, openInAppUrl, bookUrl, esc, toast, ICON, t } from "/assets/app.js?v=20261231d";
 
     const main = document.getElementById("main");
     const params = new URLSearchParams(location.search);
@@ -128,11 +128,13 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <a class="btn btn-ghost btn-sm" href="/quiz.html">${t("quizPoints")}</a>
             ${onIphone ? "" : `<a class="btn btn-green btn-sm" href="${openInAppUrl()}">${ICON.phone}${t("openApp")}</a>`}
+            <button class="btn btn-ghost btn-sm" id="again">${ICON.again}${t("refresh")}</button>
             <button class="btn btn-ghost btn-sm" id="out">${t("signOut")}</button>
           </div>
         </div>
         <div class="grid" id="grid"><div class="empty"><div class="spinner" style="margin:auto"></div></div></div>`;
 
+      document.getElementById("again").onclick = () => location.reload();
       document.getElementById("out").onclick = async () => { await signOut(); location.replace("/"); };
 
       const [ids, catalog] = await Promise.all([getOwnedIds(user), getCatalog().catch(() => ({ books: [] }))]);
