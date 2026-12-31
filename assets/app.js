@@ -2,7 +2,7 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231k";
+import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231l";
 export { t, lang, onIphone };
 
 // Added to the Home Screen and opened from there. Only iPhone and iPad have
@@ -26,8 +26,8 @@ export const CFG = {
   coverBucket: "68b7621800212a5fa3a8",
   cacheUrl: "https://backend.ah-mar.app/v1/storage/buckets/store_cache/files/store_cache_v1/view?project=6966d5030009343737c1",
   appLink: "https://link.ah-mar.app",
-  // Card payments through Paddle (merchant of record). Hidden since 31 Dec
-  // 2026: Paddle refuses our key ("not permitted"). `on: true` brings it back.
+  // Card payments through Paddle (merchant of record). `on: false`
+  // hides them.
   paddle: { on: true, token: "live_2d66e79c9816e55569ef3c09ebe", environment: "production" },
 };
 
@@ -352,6 +352,40 @@ export const ICON = {
   google: '<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>',
 };
 
+/** A dot on the channel tab when a post is newer than the last one seen there. */
+function channelDot() {
+  const tab = document.getElementById("tab-channel");
+  if (tab.hasAttribute("aria-current")) return;
+  api(`/databases/${CFG.db}/collections/channel_posts/documents`, {
+    query: { queries: [JSON.stringify({ method: "select", values: ["$id", "createdAt"] }), JSON.stringify({ method: "orderDesc", attribute: "createdAt" }), JSON.stringify({ method: "limit", values: [1] })] },
+  }).then((r) => {
+    const last = r.documents[0]?.createdAt, KEY = "ahmar_channel_seen", old = store(KEY);
+    if (!last) return;
+    if (!old) store(KEY, last); // first visit: no fuss about older posts
+    else if (last > old) tab.classList.add("dot");
+  }).catch(() => {});
+}
+
+// iOS keeps an installed page in memory for days. On coming back to a tab, take
+// the store's newer version if there is one, unless something is being typed or played.
+let watching = false;
+function keepCurrent() {
+  const mine = new URL(import.meta.url).searchParams.get("v");
+  if (watching || !mine || !document.getElementById("tabs")) return;
+  watching = true;
+  let checked = Date.now();
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden || Date.now() - checked < 60000) return;
+    checked = Date.now();
+    try {
+      const html = await (await fetch(location.pathname, { cache: "no-store" })).text();
+      const now = html.match(/\/assets\/tabs\.js\?v=(\w+)/)?.[1];
+      const busy = document.querySelector(".sheet, .push-ask") || [...document.querySelectorAll("input, textarea")].some((i) => i.value) || [...document.querySelectorAll("video, audio")].some((m) => !m.paused);
+      if (now && now !== mine && !busy) location.reload();
+    } catch { /* offline: stay as we are */ }
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* Shared header & footer                                               */
 /* ------------------------------------------------------------------ */
@@ -379,20 +413,9 @@ export async function mountLayout() {
     if (!home) document.getElementById("nav-back").onclick = () => {
       // Back to the store page the visitor came from; never into the reader, a payment page or a sign-in.
       let from = ""; try { const u = new URL(document.referrer); if (u.origin === location.origin) from = u.pathname; } catch { /* opened directly */ }
-      if (/^\/((index|account|book|live|quiz)\.html)?$/.test(from) && from !== location.pathname && history.length > 1) history.back(); else location.href = "/";
+      if (/^\/((index|account|book|live|quiz|channel)\.html)?$/.test(from) && from !== location.pathname && history.length > 1) history.back(); else location.href = "/";
     };
     document.getElementById("lang").onchange = (e) => setLang(e.target.value);
-    // Pulse the Live link while something is on air.
-    api(`/databases/${CFG.db}/collections/live_streams/documents`, {
-      query: { queries: [q("equal", "status", ["live"]), JSON.stringify({ method: "limit", values: [1] })] },
-    }).then((r) => { if (r.total > 0) document.getElementById("nav-live")?.classList.add("on"); }).catch(() => {});
-    // The contest appears in the header only while one is on air or announced.
-    fetch(CFG.endpoint.replace(/\/v1$/, "/quiz/now")).then((r) => (r.ok ? r.json() : null)).then((n) => {
-      if (!n?.live && !n?.next) return;
-      const a = document.getElementById("nav-quiz");
-      a.hidden = false;
-      a.classList.toggle("on", !!n.live);
-    }).catch(() => {});
     if (installed) askPushFirst();
     getUser().then((user) => {
       if (!user) return;
@@ -402,6 +425,19 @@ export async function mountLayout() {
       nav.outerHTML = `<a class="user-chip" href="/account.html" title="${esc(t("myLibrary"))}"><span class="avatar">${esc(name.trim()[0] || "?")}</span><span>${esc(name)}</span></a>`;
     });
   }
+  // Pulse the Live link while something is on air.
+  api(`/databases/${CFG.db}/collections/live_streams/documents`, {
+    query: { queries: [q("equal", "status", ["live"]), JSON.stringify({ method: "limit", values: [1] })] },
+  }).then((r) => { if (r.total > 0) { document.getElementById("nav-live")?.classList.add("on"); document.getElementById("tab-live")?.classList.add("dot"); } }).catch(() => {});
+  // The contest appears in the header only while one is on air or announced.
+  fetch(CFG.endpoint.replace(/\/v1$/, "/quiz/now")).then((r) => (r.ok ? r.json() : null)).then((n) => {
+    if (!n?.live && !n?.next) return;
+    const a = document.getElementById("nav-quiz"), bar = document.getElementById("tab-quiz");
+    if (a) { a.hidden = false; a.classList.toggle("on", !!n.live); }
+    if (bar && n.live) { bar.innerHTML = `<span>${t("quizOnAir")}</span><span>${t("quizJoin")}</span>`; bar.hidden = false; }
+  }).catch(() => {});
+  if (document.getElementById("tab-channel")) channelDot();
+  if (installed) keepCurrent();
   const foot = document.getElementById("foot");
   if (foot) {
     foot.className = "foot";

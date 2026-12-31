@@ -4,7 +4,7 @@
 // install.html on an iPhone in Safari: a drawn phone that shows where to press,
 // one step at a time. The words on its buttons follow the phone's own language,
 // not the store's, because those are the words the reader has to find.
-import { t, lang, toast } from "/assets/app.js?v=20261231k";
+import { t, lang, toast } from "/assets/app.js?v=20261231l";
 
 const ua = navigator.userAgent;
 const ipad = !/iPhone|iPod/.test(ua);

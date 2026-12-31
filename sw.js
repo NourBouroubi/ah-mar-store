@@ -1,5 +1,5 @@
 // Notifications for the store on an iPhone's Home Screen. It caches nothing.
-const open = (d) => (d.url && d.url.startsWith("/") && !d.url.startsWith("//") ? d.url : d.live_stream_id || d.type === "live_stream" ? "/live.html" : d.type === "quiz" ? "/quiz.html" : d.book_id || d.bookId ? "/book.html?id=" + encodeURIComponent(d.book_id || d.bookId) : "/");
+const open = (d) => (d.url && d.url.startsWith("/") && !d.url.startsWith("//") ? d.url : d.live_stream_id || d.type === "live_stream" ? "/live.html" : d.type === "quiz" ? "/quiz.html" : (d.type === "channel_post" || d.type === "channel_comment") && d.post_id ? "/channel.html?p=" + encodeURIComponent(d.post_id) + (d.type === "channel_comment" ? "&c=" + encodeURIComponent(d.comment_id || "") : "") : d.book_id || d.bookId ? "/book.html?id=" + encodeURIComponent(d.book_id || d.bookId) : "/");
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {

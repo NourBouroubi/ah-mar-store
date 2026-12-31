@@ -360,7 +360,7 @@ main { flex: 1; }
   .top .wrap, .top:has(#nav-quiz:not([hidden])) .wrap { gap: 5px; padding-inline: 8px; }
   .top:has(#nav-back):has(#nav-quiz:not([hidden])) .brand { display: none; }
 }
-@media (max-width: 380px) { .toolbar .search { min-width: 0; } }
+@media (max-width: 480px) { .toolbar .search { min-width: 0; } }
 
 .push-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 20px; padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
 .push-card p { margin: 2px 0 0; color: var(--ink-2); font-size: .9rem; line-height: 1.6; }
