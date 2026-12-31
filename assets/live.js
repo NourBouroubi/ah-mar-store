@@ -7,7 +7,7 @@
 //  * reaction  -> atomic increment on live_reaction_counts
 //  * presence  -> heartbeat upsert in live_presence (doc id = user id)
 
-import { CFG, api, getUser, getCatalog, getOwnedIds, signInWithGoogle, onIphone, esc, toast, t, lang } from "/assets/app.js?v=20261231h";
+import { CFG, api, getUser, getCatalog, getOwnedIds, signInWithGoogle, onIphone, esc, toast, t, lang } from "/assets/app.js?v=20261231i";
 
 // iPhone readers mostly come with their Apple account, which only the account page offers.
 const signIn = () => { if (onIphone) location.href = "/account.html?next=" + encodeURIComponent(location.pathname + location.search); else signInWithGoogle(location.href); };

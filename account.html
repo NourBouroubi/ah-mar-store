@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#fbf6ec">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/assets/favicon.png">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
   <link rel="preconnect" href="https://backend.ah-mar.app" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/style.css?v=20261231h">
+  <link rel="stylesheet" href="/assets/style.css?v=20261231i">
 </head>
 <body>
   <header id="top"></header>
@@ -20,7 +20,7 @@
   <footer id="foot"></footer>
 
   <script type="module">
-    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, loadApple, signInWithApple, sendEmailCode, verifyEmailCode, signOut, coverUrl, readUrl, onIphone, openInAppUrl, bookUrl, esc, toast, ICON, t, mustInstall, INSTALL, offerPush } from "/assets/app.js?v=20261231h";
+    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, loadApple, signInWithApple, sendEmailCode, verifyEmailCode, signOut, coverUrl, readUrl, onIphone, openInAppUrl, bookUrl, esc, toast, ICON, t, offerPush } from "/assets/app.js?v=20261231i";
 
     const main = document.getElementById("main");
     const params = new URLSearchParams(location.search);
@@ -31,8 +31,6 @@
     const next = /^\/(?![/\\])/.test(rawNext) && new URL(rawNext, location.origin).origin === location.origin ? rawNext : "";
 
     document.title = `${t("myAccount")} — ${t("metaTitle").split(" — ")[0]}`;
-    // On iPhone everything but looking at books needs the store on the Home Screen.
-    if (mustInstall) { location.replace(INSTALL); await new Promise(() => {}); }
     const user = await getUser();
     // Opened from the Home Screen: a guest starts in the store.
     if (params.has("home") && !user) { location.replace("/"); await new Promise(() => {}); }

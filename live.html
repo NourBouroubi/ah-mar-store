@@ -9,25 +9,23 @@
   <meta property="og:title" content="البث المباشر — أحمر">
   <meta property="og:image" content="https://store.ah-mar.app/assets/logo-192.png">
   <link rel="icon" href="/assets/favicon.png">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
   <link rel="preconnect" href="https://backend.ah-mar.app" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/style.css?v=20261231h">
+  <link rel="stylesheet" href="/assets/style.css?v=20261231i">
 </head>
 <body>
   <header id="top"></header>
   <main class="wrap" id="live"><div class="panel"><div class="spinner" style="margin:24px auto"></div></div></main>
   <footer id="foot"></footer>
   <script type="module">
-    import { mountLayout, t, mustInstall, INSTALL } from "/assets/app.js?v=20261231h";
-    // On iPhone the contest and the lives are in the installed store only.
-    if (mustInstall) { location.replace(INSTALL); await new Promise(() => {}); }
+    import { mountLayout, t } from "/assets/app.js?v=20261231i";
     mountLayout();
     document.title = t("liveTitle") + " — " + (document.documentElement.lang === "ar" ? "أحمر" : "Ahmar");
-    import("/assets/live.js?v=20261231h");
+    import("/assets/live.js?v=20261231i");
   </script>
 </body>
 </html>

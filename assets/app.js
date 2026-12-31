@@ -2,16 +2,20 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231h";
+import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231i";
 export { t, lang, onIphone };
 
 // Added to the Home Screen and opened from there. Only iPhone and iPad have
 // navigator.standalone, so this is never true on Android.
 export const installed = navigator.standalone === true;
-// On iPhone the account, buying and reading live in the installed store. A
-// phone's Safari and its Home Screen do not share a sign-in, so it comes first.
-export const mustInstall = onIphone && !installed;
-export const INSTALL = "/install.html";
+// On iPhone the store opens from the Home Screen only: a phone's Safari and its
+// Home Screen do not share a sign-in, and notifications exist only there. Every
+// page stops here, except the legal ones, the way back from a payment, and the
+// broadcast screen.
+if (onIphone && !installed && !/^\/(install|success|failed|pay|privacy|terms|refund|contact|screen)(\.html)?$/.test(location.pathname)) {
+  location.replace("/install.html");
+  await new Promise(() => {});
+}
 
 export const CFG = {
   endpoint: "https://backend.ah-mar.app/v1",
@@ -221,7 +225,7 @@ export async function startCheckout(bookIds, method) {
 const FIREBASE = { apiKey: "AIzaSyAuVu9SSydVl4C8xoMvn993iyCeqDKlpBI", appId: "1:613551565685:web:4b378404d215d30fe8813c", messagingSenderId: "613551565685", projectId: "yash-ec3b8" };
 const PUSH_KEY = "ahmar_push";
 export const canPush = () => installed && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
-export const pushState = () => (!canPush() ? "none" : Notification.permission === "granted" && !store(PUSH_KEY) ? "default" : Notification.permission);
+export const pushState = () => (!canPush() ? "none" : Notification.permission);
 
 async function joinPush() {
   const reg = await navigator.serviceWorker.register("/sw.js");
@@ -238,8 +242,29 @@ async function joinPush() {
 /** Straight from a tap: Safari asks for permission only then. */
 export async function askPush() {
   if (await Notification.requestPermission() !== "granted") return false;
-  await joinPush();
+  // Joining needs an account; a guest is joined on the first page after signing in.
+  if (await getUser()) await joinPush();
   return true;
+}
+/** Asked once when the installed store first opens, and again a week after "later". */
+function askPushFirst() {
+  const KEY = "ahmar_push_ask";
+  if (pushState() !== "default" || !/^\/((index|account)\.html)?$/.test(location.pathname) || Date.now() - Number(store(KEY) || 0) < 7 * 86400000) return;
+  const box = document.createElement("div");
+  box.className = "push-ask";
+  box.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="push-h"><img src="/assets/apple-touch-icon.png?v=2" alt="" width="64" height="64">
+    <h2 id="push-h">${t("pushTitle")}</h2><p>${t("pushP")}</p>
+    <button class="btn btn-primary btn-block">${t("pushOn")}</button><button class="btn btn-block later">${t("pushLater")}</button></div>`;
+  const [on, later] = box.querySelectorAll("button");
+  const close = () => { store(KEY, String(Date.now())); box.remove(); };
+  later.onclick = close;
+  on.onclick = async () => {
+    on.disabled = true;
+    try { const ok = await askPush(); const user = await getUser(); toast(t(!ok ? "pushNo" : user ? "pushDone" : "pushDoneGuest")); if (ok) document.querySelector(".push-card")?.remove(); }
+    catch { toast(t("pushFail")); }
+    close();
+  };
+  document.body.append(box);
 }
 /** The card that offers notifications, where they can still be turned on. */
 export function offerPush(box) {
@@ -368,6 +393,7 @@ export async function mountLayout() {
       a.hidden = false;
       a.classList.toggle("on", !!n.live);
     }).catch(() => {});
+    if (installed) askPushFirst();
     getUser().then((user) => {
       if (!user) return;
       if (installed) keepPush();
