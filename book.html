@@ -24,7 +24,7 @@
   <footer id="foot"></footer>
 
   <script type="module">
-    import { mountLayout, getCatalog, getUser, getOwnedIds, startCheckout, coverUrl, formatPrice, currency, openInAppUrl, esc, toast, ICON, t, usdCents, formatUsd, paddleEnabled, loadPaddle, lang } from "/assets/app.js?v=20261230c";
+    import { mountLayout, getCatalog, getUser, getOwnedIds, startCheckout, coverUrl, formatPrice, currency, readUrl, onIphone, openInAppUrl, esc, toast, ICON, t, usdCents, formatUsd, paddleEnabled, loadPaddle, lang } from "/assets/app.js?v=20261231c";
 
     // The parts that also exist in print link to the paper order page.
     const PAPER = { "697b5274cbe80912fba7": "2", "6adcfa7a15fb42cc5af0": "3" };
@@ -33,6 +33,7 @@
       s: { ar: "اطلبها مع إهداء باسمك، توصيل EMS لكل الولايات", fr: "Commandez-la dédicacée, livraison EMS partout en Algérie", en: "Order it dedicated to you, EMS delivery across Algeria" },
     };
     mountLayout();
+    const here = () => onIphone && book.web; // read on the site, not in the app
     const main = document.getElementById("main");
     const id = new URLSearchParams(location.search).get("id") || "";
 
@@ -80,20 +81,21 @@
       if (owned) {
         box.innerHTML = `
           <div class="owned">${ICON.check}<span>${t("owned")}</span></div>
-          <a class="btn btn-green btn-block" href="${openInAppUrl(book.id)}">${ICON.phone}${t("readInApp")}</a>
-          <p class="note" style="margin:10px 0 0">${t("readOnlyApp")}</p>`;
+          ${here() ? `<a class="btn btn-green btn-block" href="${readUrl(book.id)}">${t("readNow")}</a>
+          <p class="note" style="margin:10px 0 0">${t("readHere")}</p>` : `<a class="btn btn-green btn-block" href="${openInAppUrl(book.id)}">${ICON.phone}${t("readInApp")}</a>
+          <p class="note" style="margin:10px 0 0">${t("readOnlyApp")}</p>`}`;
         return;
       }
 
       const free = book.price <= 0;
       const priceHtml = `<div class="amount">${free ? t("free") : `${formatPrice(book.price).replace(" " + currency, "")} <small>${currency}</small>`}</div>
-        <div class="note">${free ? t("noteFree") : t("notePaid")}</div>`;
-      const iosMini = `<div class="ios-mini">${ICON.phone}<span>${t("iosShort")}</span></div>`;
+        <div class="note">${t((free ? "noteFree" : "notePaid") + (here() ? "Web" : ""))}</div>`;
+      const iosMini = here() ? "" : `<div class="ios-mini">${ICON.phone}<span>${t("iosShort")}</span></div>`;
 
       if (!user && free) {
         box.innerHTML = `${priceHtml}
           <a class="btn btn-primary btn-block" href="/account.html?next=${next}">${t("signInToAdd")}</a>
-          <p class="note" style="margin:10px 0 0">${t("sameAccount")}</p>`;
+          <p class="note" style="margin:10px 0 0">${t(here() ? "sameAccountWeb" : "sameAccount")}</p>`;
         return;
       }
 
@@ -107,7 +109,7 @@
             ${paddleEnabled() ? `<button class="method method-wide" role="radio" aria-checked="false" data-m="paddle"><span class="dot"></span><span><b>${t("cardIntl")} · ${formatUsd(usdCents(book.price))}</b><small>${t("cardIntlSub")}</small></span></button>` : ""}
           </div>
           <button class="btn btn-primary btn-block" id="go">${user ? `${t("pay")} ${formatPrice(book.price)}` : t("signInToBuy")}</button>
-          ${user ? "" : `<p class="note" style="margin:10px 0 0">${t("sameAccount")}</p>`}
+          ${user ? "" : `<p class="note" style="margin:10px 0 0">${t(here() ? "sameAccountWeb" : "sameAccount")}</p>`}
           <div class="trust" id="trust"><span>${ICON.lock}${t("securePay")}</span><span>${ICON.bolt}${t("instant")}</span></div>
           <p class="note hidden" id="paddle-note" style="margin:10px 0 0">${t("paddleNote")}</p>${iosMini}`;
         box.querySelector(".methods").addEventListener("click", (e) => {

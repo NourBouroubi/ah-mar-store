@@ -2,8 +2,8 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic } from "/assets/i18n.js?v=20261231b";
-export { t, lang };
+import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231c";
+export { t, lang, onIphone };
 
 export const CFG = {
   endpoint: "https://backend.ah-mar.app/v1",
@@ -169,6 +169,8 @@ function normalizeBook(b) {
     price: Math.round(Number(b.price) || 0),
     pages: Number(b.page_count) || 0,
     isbn: b.isbn_number || "",
+    // Text books open in the web reader; the few PDFs only in the app.
+    web: String(b.file || "").startsWith("ysb_"),
     author: b.author && typeof b.author === "object" ? b.author.name : "",
     category: b.category && typeof b.category === "object" ? b.category : null,
     createdAt: b.$createdAt,
@@ -213,6 +215,8 @@ export function coverUrl(fileId, width = 400) {
 }
 
 export const bookUrl = (id) => `/book.html?id=${encodeURIComponent(id)}`;
+export const readUrl = (id) => `/read.html?b=${encodeURIComponent(id)}`;
+// On iPhone and iPad books are read on the site; elsewhere in the app.
 export const openInAppUrl = (bookId) => (bookId ? `${CFG.appLink}/b/${encodeURIComponent(bookId)}` : CFG.appLink);
 
 const nf = new Intl.NumberFormat(lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-DZ" : "en-US");

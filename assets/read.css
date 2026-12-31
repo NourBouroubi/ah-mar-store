@@ -38,7 +38,6 @@ input[type=search],textarea{flex:1;width:100%;min-height:44px;padding:9px 14px;b
 .row input[type=search]+button{flex:none}
 #noteOn,#sayText,#list p,#hits p{margin:0;line-height:1.7}
 mark{background:none;color:var(--red);font-weight:600}
-#guest{border-radius:0;background:var(--red);color:#fff}
 #dedi{max-width:none;width:100%;max-height:none;height:100%;margin:0;border-radius:0;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));text-align:center}
 #ask,#given{margin:auto;width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
 #ask p,#given p{margin:0}#ask h2,#given h2{font-size:24px}

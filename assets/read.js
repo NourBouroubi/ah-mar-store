@@ -3,21 +3,10 @@
 //
 // A paid book must NEVER be put here, nor the key that opens one: this file is
 // public. The book comes from ahmar-read, a server that checks the account and
-// hands out a few paragraphs at a time. Without it, a sample story opens.
-import { CFG, api } from "/assets/app.js?v=20261231b";
+// hands out a few paragraphs at a time.
+import { CFG, api, signOut, onIphone as phone } from "/assets/app.js?v=20261231c";
 const READ = new URLSearchParams(location.search).get("dev") && location.hostname === "127.0.0.1" ? "http://127.0.0.1:8792/read" : "https://backend.ah-mar.app/read";
-const SAMPLE = { id: "sample", title: "المصباح", by: "نص تجريبي", chapters: [
-["الصندوق", `كان المصباح آخر ما بقي من بيت جدي. وجدته في صندوق خشبي تحت الدرج، ملفوفا بقماش أحمر بهت لونه، ومعه ورقة صغيرة كتب عليها بخط مرتجف: لا تقرأ به إلا ما تحتمل معرفته.
-ضحكت يومها، فقد كان جدي يحب أن يخيفنا بالكلمات. ثم انقطعت الكهرباء في تلك الليلة، ولم يكن في البيت شمعة واحدة، فأشعلت المصباح ووضعته فوق الطاولة، قرب الدفتر الذي لم يستطع أحد منا أن يقرأه. كانت صفحاته دائما خليطا من كلمات لا يجمعها معنى.
-لكن الضوء حين وقع على السطر الأول تحركت الحروف كأنها استيقظت، واستقام الكلام. قرأت: يا سليم، إذا وصلت إلى هنا فأنت وحدك الآن.`],
-["النافذة", `رفعت رأسي. كان الباب مغلقا والريح ساكنة. كيف عرف اسمي وقد مات قبل أن أولد بعام كامل؟
-حركت المصباح إلى أسفل، فعاد السطر الأول إلى فوضاه، وظهر سطر جديد: لا تلتفت إلى النافذة. وكنت، قبل أن أفهم الجملة، قد التفت.
-لم أر في الزجاج سوى وجهي، والمصباح، ويد ثالثة تستند إلى حافة الطاولة. لم أصرخ. أذكر أنني فكرت في شيء سخيف: أن اليد تلبس خاتم جدي، وأن الخاتم دفن معه.
-عدت إلى الدفتر لأن النظر إليه كان أهون من النظر إلى الزجاج. قال السطر التالي: هذه يدي، فلا تخف منها. خف ممن علمك أن البيت فارغ.`],
-["الخطوات", `عندئذ سمعت خطوات أمي في الممر. نادتني باسمي مرتين، بصوتها الذي أعرفه، وطلبت مني أن أطفئ الضوء وأنام. مددت يدي إلى المصباح، ثم تذكرت أن أمي سافرت منذ الصباح.
-توقفت الخطوات أمام الباب. نظرت إلى الدفتر أبحث عن سطر ينقذني، فلم أجد إلا كلمة واحدة في آخر الصفحة، وكان حبرها لا يزال رطبا: اقرأ.
-فقرأت بصوت عال كل ما مر بي من أول الدفتر، والمقبض يدور ببطء. وكلما أتممت سطرا خفت الصوت خلف الباب قليلا، حتى صار همسا، ثم صار ريحا، ثم لم يبق منه شيء.
-في الصباح وجدت الدفتر أبيض تماما. لم يكن فيه إلا سطر واحد، بخطي أنا، لا أذكر أنني كتبته: يا من ستأتي بعدي، إذا وصلت إلى هنا فأنت وحدك الآن.`]] };
+const QUERY = new URLSearchParams(location.search), BOOK = QUERY.get("b") || "";
 const FAKE = "يد من في ما كل ثم لون باب نهر بيت سوق ملح قمر قميص حديقة يمشي فوق قديم كراسي سماء زرقاء القطار بائع التفاح مدرسة بعيدة يحمل مظلة رسائل السمك القطة جدار أبيض الحارس لطائر صغير اشترى خبزا دكان الزاوية بينما الغيوم الأطفال والمسافرون بالمفاتيح والحكايات".split(" ");
 const FONTS = [["أميري", "Amiri"], ["نسخ", "Noto Naskh Arabic"], ["شهرزاد", "Scheherazade New"], ["القاهرة", "Cairo"], ["تجوّل", "Tajawal"]];
 const GAPS = [["ضيّق", 1.6], ["عادي", 1.9], ["واسع", 2.3]], MARGINS = [["ضيّقة", 14], ["عادية", 24], ["واسعة", 40]];
@@ -208,11 +197,9 @@ async function drawCard() {
   cardBlob = await new Promise((r) => k.toBlob(r, "image/png"));
   URL.revokeObjectURL($("cardImg").src); $("cardImg").src = URL.createObjectURL(cardBlob);
 }
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 $("toCard").onclick = async () => {
-  const n = read("cards", {}), used = n.day === today() ? n.used : 0, full = () => { $("pick").close(); toast(`وصلت إلى ${MAX_CARDS} اقتباسات اليوم. عد غدًا`); };
-  if (book.live) { try { await ask("/quote", { ...chosen, card: true }); } catch (e) { if (e.error === "cards") return full(); $("pick").close(); return toast("تعذّر الاتصال. حاول مرة أخرى"); } }
-  else if (used >= MAX_CARDS) return full(); else write("cards", { day: today(), used: used + 1 });
+  const full = () => { $("pick").close(); toast(`وصلت إلى ${MAX_CARDS} اقتباسات اليوم. عد غدًا`); };
+  try { await ask("/quote", { ...chosen, card: true }); } catch (e) { if (e.error === "cards") return full(); $("pick").close(); return toast("تعذّر الاتصال. حاول مرة أخرى"); }
   await drawCard(); $("pick").close(); $("card").showModal();
 };
 $("share").onclick = async () => {
@@ -265,17 +252,11 @@ $("auto").onclick = () => { if (!auto && to >= hi()) go(lo()); setAuto(!auto); }
 $("index").onclick = () => { list("chapters"); $("toc").showModal(); };
 document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => list(b.dataset.tab); });
 
-// ---- search: Arabic written the one plain way, as the app does ----
-const fold = (t) => t.toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/[ىئ]/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و");
-function sampleSearch(q) {
-  const want = fold(q).split(/\s+/).filter(Boolean), hits = []; if (want.join("").length < 2) return hits;
-  for (let i = 0; i + want.length <= N && hits.length < 30; i++) if (fold(words.slice(i, i + want.length).join(" ")).includes(want.join(" "))) { const e = i + want.length - 1; hits.push({ at: i, to: e, before: quote(Math.max(0, i - 4), i - 1), match: quote(i, e), after: quote(e + 1, Math.min(N - 1, e + 4)) }); i = e; }
-  return hits;
-}
+// ---- search ----
 $("search").onclick = () => { $("find").showModal(); $("q").focus(); };
 $("findForm").onsubmit = async (e) => {
   e.preventDefault(); const q = $("q").value.trim(); if (q.length < 2) return $("hits").replaceChildren(line("اكتب حرفين على الأقل.")); $("q").blur();
-  let hits; try { hits = book.live ? (await ask("/search?q=" + encodeURIComponent(q))).hits : sampleSearch(q); } catch (x) { return $("hits").replaceChildren(line(x.error === "slow_down" ? "بحثت كثيرًا في هذه الساعة. عد بعد قليل." : "تعذّر البحث. حاول مرة أخرى.")); }
+  let hits; try { hits = (await ask("/search?q=" + encodeURIComponent(q))).hits; } catch (x) { return $("hits").replaceChildren(line(x.error === "slow_down" ? "بحثت كثيرًا في هذه الساعة. عد بعد قليل." : "تعذّر البحث. حاول مرة أخرى.")); }
   $("hits").replaceChildren(...(hits.length ? hits.map((h) => { const d = item(h.at, "", "", null, [], h.to), m = document.createElement("mark"); m.textContent = h.match; d.querySelector(".go").append(h.before + " ", m, " " + h.after); return d; }) : [line("لم أجد هذه الكلمة. جرّب جزءًا منها.")]));
 };
 
@@ -296,11 +277,11 @@ $("moods").replaceChildren(...MOODS.map(([k, name, , , dot]) => { const b = butt
 let choosing = false;
 async function choose(mood) {
   if (choosing) return; choosing = true; let pool = []; const q = (method, attribute, values) => JSON.stringify({ method, attribute, values }), path = `/databases/${CFG.db}/collections/`;
-  if (user) try { pool = (await api(path + "dedications/documents", { query: { queries: [q("equal", "mood", [mood]), q("equal", "active", [true]), q("limit", undefined, [500])] } })).documents.map((v) => [v.$id, v.text]); } catch { /* the bundled ones below */ }
+  try { pool = (await api(path + "dedications/documents", { query: { queries: [q("equal", "mood", [mood]), q("equal", "active", [true]), q("limit", undefined, [500])] } })).documents.map((v) => [v.$id, v.text]); } catch { /* the bundled ones below */ }
   if (!pool.length) try { pool = (await (await fetch("/assets/dedications.json")).json())[mood].map((t) => [null, t]); } catch { choosing = false; return toast("تعذّر الاتصال. حاول مرة أخرى"); }
   const seen = read("dedi_seen", []), fresh = pool.filter((v) => !seen.includes(v[1].slice(0, 40))), list = fresh.length ? fresh : pool, [id, text] = list[Math.floor(Math.random() * list.length)];
   write("dedi_seen", [...seen, text.slice(0, 40)].slice(-600)); dedication = { mood, text, at: Date.now() }; keep(); choosing = false; dedicate();
-  if (book.live) api(path + "dedication_moods/documents", { method: "POST", body: { documentId: "unique()", data: { user_id: user.$id, book_id: book.id, mood, dedication_id: id } } }).catch(() => {});
+  api(path + "dedication_moods/documents", { method: "POST", body: { documentId: "unique()", data: { user_id: user.$id, book_id: book.id, mood, dedication_id: id } } }).catch(() => {});
 }
 $("dediAgain").onclick = () => { $("looks").close(); dedicate(); };
 
@@ -317,7 +298,7 @@ document.addEventListener("visibilitychange", keepAwake); cv.addEventListener("p
 
 // ---- what the account keeps: place, marks, notes, highlights, dedication ----
 let sendTimer; const state = () => ({ t: savedAt, place, marks, lights, dedication });
-function keep() { savedAt = Date.now(); write("book_" + KEY, state()); if (book.live) { clearTimeout(sendTimer); sendTimer = setTimeout(send, 2500); } }
+function keep() { savedAt = Date.now(); write("book_" + KEY, state()); clearTimeout(sendTimer); sendTimer = setTimeout(send, 2500); }
 function send() { clearTimeout(sendTimer); sendTimer = 0; return ask("/marks", state(), true).catch(() => { if (!sendTimer) sendTimer = setTimeout(send, 20000); }); }
 function restore(theirs) {
   const mine = read("book_" + KEY, null), v = (theirs?.t || 0) >= (mine?.t || 0) ? theirs : mine;
@@ -333,7 +314,7 @@ async function call(path, body, token, keepalive) {
 }
 const renew = () => renewing ??= (async () => {
   const { jwt } = READ.startsWith("https") ? await api("/account/jwts", { method: "POST", body: {} }) : { jwt: "dev-token-for-" + new URLSearchParams(location.search).get("dev") };
-  const d = await call("/session", { device: device() }, jwt); pass = d.token; passAt = Date.now(); return d;
+  const d = await call("/session", { device: device(), book: BOOK }, jwt); pass = d.token; passAt = Date.now(); return d;
 })().finally(() => { renewing = null; });
 async function ask(path, body, quiet) {
   for (let i = 0; ; i++) try { return await call(path, body, pass, quiet && document.hidden); } catch (e) { if (e.status !== 401 || i) throw e; await renew(); }
@@ -348,53 +329,51 @@ async function fetchAt(id) {
 }
 let filling = false;
 async function fill() { // keep a few pages ready on both sides of the reader
-  if (!book?.live || filling) return; filling = true;
+  if (!book || filling) return; filling = true;
   try { for (let i = 0; i < 12; i++) {
     const s = run(), a = s[0].at, b = s.at(-1).end; let id = -1;
     if (b < N && b - place < 260) id = b; else if (a > 0 && place - a < 120) id = blocks.some((v) => v.end > a - 130 && v.end < a) ? Math.max(...blocks.filter((v) => v.end < a).map((v) => v.end)) : Math.max(0, a - 120);
-    if (id < 0) break; if (!await fetchAt(id)) break; if (!book.live) return;
+    if (id < 0) break; if (!await fetchAt(id)) break; if (!book) return;
     const r = run(); if (r[0].at !== a || r.at(-1).end !== b) { forget(); layout(true); }
   } } finally { filling = false; }
 }
 function say(title, text, ...buttons) { $("sayTitle").textContent = title; $("sayText").textContent = text; $("sayDo").replaceChildren(...buttons.map(([n, f], i) => { const b = button(n, null, () => { $("say").close(); f?.(); }); if (!i) b.className = "main"; return b; })); if (!$("say").open) $("say").showModal(); }
 function closed(e) {
   setAuto(false); const m = Math.ceil((e.seconds || 60) / 60);
-  say("الكتاب مفتوح على جهاز آخر", `أغلقه هناك ثم أعد المحاولة، أو انتظر ${m === 1 ? "دقيقة" : m === 2 ? "دقيقتين" : m < 11 ? m + " دقائق" : m + " دقيقة"}.`, ["إعادة المحاولة", start], ["قراءة النص التجريبي", sample]);
+  say("الكتاب مفتوح على جهاز آخر", `أغلقه هناك ثم أعد المحاولة، أو انتظر ${m === 1 ? "دقيقة" : m === 2 ? "دقيقتين" : m < 11 ? m + " دقائق" : m + " دقيقة"}.`, ["إعادة المحاولة", start], ["مكتبتي", library]);
 }
-const signIn = () => { location.href = "/account.html?next=/read.html"; };
-function open(b) {
-  $("tools").inert = false; book = b; N = b.total; KEY = b.live ? `${b.id}_${user.$id}` : b.id; words = []; blocks = []; lines = []; found = null; if (thread) endThread();
-  $("title").textContent = `${b.title} (${b.author})`; $("guest").hidden = !!b.live || !!user; $("account").textContent = user ? user.email || user.name : "لم تسجّل الدخول"; $("signIn").hidden = !!user;
-}
-function sample() {
-  const list = [], chapters = []; let at = 0; const add = (t, k) => { const w = t.split(/\s+/); list.push({ k, at, w }); at += w.length; };
-  for (const [name, text] of SAMPLE.chapters) { chapters.push({ at, title: name }); add(name, "h1"); text.split("\n").forEach((p) => add(p, "p")); }
-  open({ id: SAMPLE.id, title: SAMPLE.title, author: SAMPLE.by, total: at, chapters }); put(list); restore(null); layout();
-}
+const library = () => { location.href = "/account.html"; };
+const signIn = () => { location.replace("/account.html?next=" + encodeURIComponent("/read.html?b=" + BOOK)); };
+function shut() { setAuto(false); if (thread) endThread(); book = null; words = []; blocks = []; lines = []; n = first = 0; found = null; $("tools").inert = true; }
 async function start() {
-  toast("لحظة…");
-  try { user = READ.startsWith("https") ? await api("/account") : { $id: "dev", name: "قارئ", email: "dev@test" }; } catch (e) { user = null; sample(); if (e.code !== 401) toast("تعذّر الاتصال. هذا نص تجريبي"); return; }
-  let d; try { d = await renew(); } catch (e) {
-    sample(); if (e.error === "busy") return closed(e);
-    if (e.error === "not_open") return say("هذا الحساب غير مفتوح للتجربة", `دخلت بالحساب ${user.email || user.name}. الكتاب مفتوح الآن لحساب واحد. اقرأ النص التجريبي، أو ادخل بحساب آخر.`, ["قراءة النص التجريبي"], ["تبديل الحساب", async () => { try { await api("/account/sessions/current", { method: "DELETE" }); } catch { /* already out */ } signIn(); }]);
-    return say("تعذّر فتح الكتاب", "تحقق من الاتصال ثم أعد المحاولة.", ["إعادة المحاولة", start], ["قراءة النص التجريبي"]);
+  if (!BOOK) return location.replace("/account.html");
+  toast("لحظة…"); const again = ["إعادة المحاولة", start], home = ["مكتبتي", library]; let d;
+  try { user = READ.startsWith("https") ? await api("/account") : { $id: "dev", name: "قارئ", email: "dev@test" }; d = await renew(); } catch (e) {
+    if (e.code === 401 || e.error === "sign_in") return signIn();
+    if (e.error === "busy") return closed(e);
+    if (e.error === "not_yours") return say("هذا الكتاب ليس في مكتبتك", `دخلت بالحساب ${user.email || user.name}. إن اشتريته بحساب آخر فادخل به.`, ["صفحة الكتاب", () => { location.href = "/book.html?id=" + encodeURIComponent(BOOK); }], ["تبديل الحساب", async () => { await signOut(); signIn(); }]);
+    if (e.error === "no_text") return say("هذا الكتاب يُقرأ في تطبيق أحمر", "لا يفتح في هذا القارئ بعد.", home);
+    if (e.error === "not_open") return say("القراءة هنا قيد التجربة", "ستفتح لكل القرّاء قريبًا.", home);
+    return say("تعذّر فتح الكتاب", "تحقق من الاتصال ثم أعد المحاولة.", again, home);
   }
-  open({ ...d.book, live: true }); restore(d.saved); if (!await fetchAt(place)) { sample(); return; }
-  layout(); go(to); await loadFont(); layout(); toast("المس لتكمل، واضغط مطولًا على كلمة لتبدأ اقتباسًا");
+  book = d.book; N = book.total; KEY = `${book.id}_${user.$id}`; words = []; blocks = []; lines = []; restore(d.saved);
+  if (!await fetchAt(place)) { shut(); return $("say").open || say("تعذّر فتح الكتاب", "تحقق من الاتصال ثم أعد المحاولة.", again, home); }
+  $("title").textContent = book.title; document.title = book.title; $("account").textContent = user.email || user.name; $("tools").inert = false;
+  layout(); go(to); await loadFont(); layout(); toast("المس لتكمل، واضغط مطولًا على كلمة لتبدأ اقتباسًا"); if (READY) greet();
 }
-$("signIn").onclick = $("guest").onclick = signIn;
+$("library").onclick = library;
 // The book is given back as soon as the page is left, and taken again on return.
-function away() { if (!book?.live) return; if (sendTimer) send(); navigator.sendBeacon(READ + "/leave", pass); passAt = 0; }
-const back = () => { if (book?.live && Date.now() - passAt > 7 * 60000) renew().catch((e) => { if (e.error === "busy") { sample(); closed(e); } else if (e.error === "not_open" || e.code === 401) { sample(); start(); } }); };
+function away() { if (!book) return; if (sendTimer) send(); navigator.sendBeacon(READ + "/leave", pass); passAt = 0; }
+const back = () => { if (book && Date.now() - passAt > 7 * 60000) renew().catch((e) => { if (e.error === "busy") { shut(); closed(e); } else if (e.error === "not_yours" || e.error === "not_open" || e.code === 401) { shut(); start(); } }); };
 setInterval(() => { if (!document.hidden) back(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (document.hidden) { sound.pause(); away(); } else { if (playing) sound.play().catch(() => {}); back(); } });
 
 paint(); options(); sounds(); $("tools").inert = true; loadFont().then(layout);
 const ro = new ResizeObserver(() => layout()); ro.observe($("stage"));
 requestAnimationFrame((t) => { last = t; draw(t); });
-const phone = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
-const greet = () => { if (book.live && !dedication) { dedication = { asked: Date.now() }; keep(); dedicate(); } };
-const opened = start();
-if (phone && !installed && !read("seen_install", false)) { write("seen_install", true); $("install").showModal(); $("install").addEventListener("close", () => opened.then(greet), { once: true }); }
-else opened.then(greet);
+let READY = false;
+const greet = () => { READY = true; if (book?.dedication && !dedication) { dedication = { asked: Date.now() }; keep(); dedicate(); } };
+start();
+if (phone && !installed && !read("seen_install", false)) { write("seen_install", true); $("install").showModal(); $("install").addEventListener("close", greet, { once: true }); }
+else greet();

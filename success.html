@@ -20,7 +20,7 @@
   <footer id="foot"></footer>
 
   <script type="module">
-    import { mountLayout, getUser, getCatalog, getOwnedIds, openInAppUrl, bookUrl, coverUrl, esc, ICON, t } from "/assets/app.js?v=20261230c";
+    import { mountLayout, getUser, getCatalog, getOwnedIds, readUrl, onIphone, openInAppUrl, bookUrl, coverUrl, esc, ICON, t } from "/assets/app.js?v=20261231c";
 
     mountLayout();
     document.title = t("bought");
@@ -33,6 +33,7 @@
     const catalog = await getCatalog().catch(() => ({ books: [] }));
     const titles = catalog.books.filter((b) => ids.includes(b.id));
     const cover = titles[0]?.cover;
+    const web = onIphone && titles.find((b) => b.web); // read on the site, not in the app
 
     function show(state) {
       const done = state === "done";
@@ -41,9 +42,9 @@
         <div class="state-icon ${done ? "ok" : "wait"}">${done ? ICON.check : `<div class="spinner"></div>`}</div>
         <h1>${done ? t("doneTitle") : state === "slow" ? t("slowTitle") : t("waitTitle")}</h1>
         ${done && titles.length ? `<p dir="auto" style="margin-bottom:6px"><b>${esc(titles.map((b) => b.title).join(" · "))}</b></p>` : ""}
-        <p>${done ? t("doneP") : state === "slow" ? t("slowP") : t("waitP")}</p>
+        <p>${done ? t(web ? "donePWeb" : "doneP") : state === "slow" ? t("slowP") : t("waitP")}</p>
         <div class="stack">
-          <a class="btn btn-green btn-block" href="${openInAppUrl(first)}">${ICON.phone}${t("backToApp")}</a>
+          ${web ? (done ? `<a class="btn btn-green btn-block" href="${readUrl(web.id)}">${t("readNow")}</a>` : "") : `<a class="btn btn-green btn-block" href="${openInAppUrl(first)}">${ICON.phone}${t("backToApp")}</a>`}
           <a class="btn btn-ghost btn-block" href="/account.html">${t("myLibrary")}</a>
         </div>
       </div>`;

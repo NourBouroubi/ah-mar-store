@@ -50,11 +50,7 @@ const D = {
   step2: { ar: "اختر كتابك وادفع", fr: "Choisissez et payez", en: "Pick a book and pay" },
   step3: { ar: "افتح التطبيق واقرأ", fr: "Ouvrez l'application et lisez", en: "Open the app and read" },
   iosTitle: { ar: "تستعمل iPhone أو iPad؟", fr: "Vous êtes sur iPhone ou iPad ?", en: "On iPhone or iPad?" },
-  iosBody: {
-    ar: "يمكنك شراء الكتب من داخل تطبيق أحمر عبر App Store. وكل كتاب تملكه بحسابك يظهر في مكتبتك على جميع أجهزتك.",
-    fr: "Vous pouvez acheter les livres directement dans l'application Ahmar via l'App Store. Chaque livre de votre compte apparaît dans votre bibliothèque sur tous vos appareils.",
-    en: "You can buy books right inside the Ahmar app through the App Store. Every book on your account shows up in your library on all your devices.",
-  },
+  iosBody: { ar: "اشترِ الكتاب من هنا، وافتحه من مكتبتك في هذا الموقع واقرأه مباشرة، دون أي تطبيق.", fr: "Achetez le livre ici, ouvrez-le depuis votre bibliothèque sur ce site et lisez-le directement, sans application.", en: "Buy the book here, open it from your library on this site and read it straight away, no app needed." },
   paperTitle: { ar: "يّاش على الورق", fr: "Yash en papier", en: "Yash in print" },
   paperBody: { ar: "الجزء الثاني والثالث بنسخة ورقية وإهداء باسمك، توصيل EMS لكل الولايات.", fr: "Tomes 2 et 3 en papier, dédicacés à votre nom, livrés par EMS partout en Algérie.", en: "Parts two and three in print, dedicated to you, delivered by EMS across Algeria." },
   paperCta: { ar: "اطلب نسختك", fr: "Commander", en: "Order" },
@@ -98,6 +94,20 @@ const D = {
   instant: { ar: "يصل الكتاب فوراً", fr: "Livraison immédiate", en: "Instant delivery" },
   iosShort: { ar: "على iPhone وiPad يمكنك شراء هذا الكتاب من داخل التطبيق عبر App Store.", fr: "Sur iPhone et iPad, vous pouvez acheter ce livre dans l'application via l'App Store.", en: "On iPhone and iPad, you can buy this book inside the app through the App Store." },
   payFail: { ar: "تعذّر بدء الدفع. حاول مرة أخرى بعد قليل.", fr: "Impossible de lancer le paiement. Réessayez dans un instant.", en: "Couldn't start the payment. Please try again shortly." },
+
+  // ---- on iPhone, where books are read on the site ----
+  // "…Ios" takes the place of the plain text there.
+  heroBIos: { ar: "تشتريها وتقرؤها هنا على هاتفك.", fr: "à acheter et à lire ici même.", en: "to buy and read right here." },
+  heroPIos: { ar: "ادفع بالبطاقة الذهبية أو CIB، ويصل الكتاب إلى مكتبتك خلال ثوانٍ وتبدأ القراءة.", fr: "Payez par carte Edahabia ou CIB : le livre arrive dans votre bibliothèque en quelques secondes.", en: "Pay with an Edahabia or CIB card and the book lands in your library in seconds." },
+  step1Ios: { ar: "سجّل دخولك", fr: "Connectez-vous", en: "Sign in" },
+  step3Ios: { ar: "افتح مكتبتك واقرأ", fr: "Ouvrez votre bibliothèque et lisez", en: "Open your library and read" },
+  footerLineIos: { ar: "اشترِ كتابك واقرأه هنا على iPhone وiPad.", fr: "Achetez et lisez vos livres ici, sur iPhone et iPad.", en: "Buy and read your books here on iPhone and iPad." },
+  readNow: { ar: "اقرأ الآن", fr: "Lire maintenant", en: "Read now" },
+  readHere: { ar: "يفتح هنا مباشرة، ولا تحتاج إلى أي تطبيق.", fr: "S'ouvre ici même, sans aucune application.", en: "Opens right here, no app needed." },
+  notePaidWeb: { ar: "دفعة واحدة، والكتاب لك إلى الأبد. تقرؤه هنا على هاتفك مباشرة.", fr: "Un seul paiement, le livre est à vous pour toujours. Se lit ici même, sur votre téléphone.", en: "One payment, yours forever. Read it right here on your phone." },
+  noteFreeWeb: { ar: "يُضاف إلى مكتبتك مجاناً ويبقى فيها. تقرؤه هنا على هاتفك مباشرة.", fr: "Ajouté gratuitement à votre bibliothèque. Se lit ici même, sur votre téléphone.", en: "Added to your library for free. Read it right here on your phone." },
+  sameAccountWeb: { ar: "إن كان لك حساب في أحمر فاستعمله نفسه، لتجد كل كتبك.", fr: "Si vous avez déjà un compte Ahmar, utilisez-le pour retrouver vos livres.", en: "If you already have an Ahmar account, use it to find all your books." },
+  donePWeb: { ar: "كتابك جاهز. اضغط وابدأ القراءة.", fr: "Votre livre est prêt. Touchez pour commencer.", en: "Your book is ready. Tap to start reading." },
 
   // ---- account ----
   signInTitle: { ar: "تسجيل الدخول", fr: "Connexion", en: "Sign in" },
@@ -165,8 +175,10 @@ const D = {
   commentFailed: { ar: "لم يُرسل التعليق، حاول مجدداً", fr: "Commentaire non envoyé, réessayez", en: "Comment not sent, try again" },
 };
 
+export const onIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
 export function t(key) {
-  const entry = D[key];
+  const entry = (onIphone && D[key + "Ios"]) || D[key];
   if (!entry) return key;
   return entry[lang] ?? entry.ar;
 }
