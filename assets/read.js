@@ -4,9 +4,9 @@
 // A paid book must NEVER be put here, nor the key that opens one: this file is
 // public. The book comes from ahmar-read, a server that checks the account and
 // hands out a few paragraphs at a time.
-import { CFG, api, signOut, getCatalog, onIphone as phone, openInAppUrl } from "/assets/app.js?v=20261231i";
-import { Card, GROUNDS, BRUSHES, loadPicture } from "/assets/card.js?v=20261231i";
-import { Pages } from "/assets/pages.js?v=20261231i";
+import { CFG, api, signOut, getCatalog, onIphone as phone, openInAppUrl } from "/assets/app.js?v=20261231j";
+import { Card, GROUNDS, BRUSHES, loadPicture } from "/assets/card.js?v=20261231j";
+import { Pages } from "/assets/pages.js?v=20261231j";
 const READ = new URLSearchParams(location.search).get("dev") && location.hostname === "127.0.0.1" ? "http://127.0.0.1:8792/read" : "https://backend.ah-mar.app/read";
 const QUERY = new URLSearchParams(location.search), BOOK = QUERY.get("b") || "";
 const FAKE = "يد من في ما كل ثم لون باب نهر بيت سوق ملح قمر قميص حديقة يمشي فوق قديم كراسي سماء زرقاء القطار بائع التفاح مدرسة بعيدة يحمل مظلة رسائل السمك القطة جدار أبيض الحارس لطائر صغير اشترى خبزا دكان الزاوية بينما الغيوم الأطفال والمسافرون بالمفاتيح والحكايات".split(" ");

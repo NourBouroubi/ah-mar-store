@@ -117,6 +117,8 @@ const D = {
   startHere: { ar: "ابدأ من هنا", fr: "Commencez ici", en: "Start here" },
   stepDots: { ar: "اضغط النقاط الثلاث", fr: "Touchez les trois points", en: "Tap the three dots" },
   stepDotsMore: { ar: "بجانب عنوان الموقع. إن رأيت زر المشاركة هناك، فاضغطه وانتقل إلى الخطوة 3.", fr: "À côté de l'adresse. Si vous y voyez déjà le bouton Partager, touchez-le et passez à l'étape 3.", en: "Next to the address. If you already see the Share button there, tap it and go to step 3." },
+  stepLines: { ar: "اضغط الخطوط الثلاثة", fr: "Touchez les trois lignes", en: "Tap the three lines" },
+  stepLinesMore: { ar: "داخل خانة عنوان الموقع. إن رأيت زر المشاركة أسفل الشاشة، فاضغطه وانتقل إلى الخطوة 3.", fr: "Dans la barre d'adresse. Si vous voyez déjà le bouton Partager en bas, touchez-le et passez à l'étape 3.", en: "Inside the address bar. If you already see the Share button at the bottom, tap it and go to step 3." },
   stepShare: { ar: "اضغط {x}", fr: "Touchez {x}", en: "Tap {x}" },
   stepShareBar: { ar: "اضغط زر المشاركة أسفل الشاشة", fr: "Touchez le bouton Partager en bas de l'écran", en: "Tap the Share button at the bottom" },
   stepSharePad: { ar: "اضغط زر المشاركة أعلى الشاشة", fr: "Touchez le bouton Partager en haut de l'écran", en: "Tap the Share button at the top" },

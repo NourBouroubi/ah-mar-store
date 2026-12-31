@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/style.css?v=20261231i">
+  <link rel="stylesheet" href="/assets/style.css?v=20261231j">
   <link rel="stylesheet" href="/assets/quiz.css?v=20261230b">
 </head>
 <body>
@@ -25,10 +25,10 @@
   <div id="studio" class="studio" hidden></div>
   <footer id="foot"></footer>
   <script type="module">
-    import { mountLayout, getUser, offerPush } from "/assets/app.js?v=20261231i";
+    import { mountLayout, getUser, offerPush } from "/assets/app.js?v=20261231j";
     mountLayout();
     getUser().then((u) => { const box = document.getElementById("push"); if (u) offerPush(box); box.hidden = !box.firstChild; });
-    import("/assets/quiz.js?v=20261231i");
+    import("/assets/quiz.js?v=20261231j");
   </script>
 </body>
 </html>

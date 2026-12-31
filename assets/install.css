@@ -24,7 +24,7 @@ main.wrap { padding-bottom: 96px; scroll-margin-top: 64px; }
 .p-bar.up ~ *, .p-screen:has(.up) .p-page { margin-top: 48px; }
 .p-menu { position: absolute; bottom: 54px; inset-inline-end: 10px; width: 140px; padding: 7px; border-radius: 18px; background: #fff; box-shadow: 0 6px 22px rgba(0, 0, 0, .18); display: grid; gap: 4px; animation: p-up .3s ease-out; }
 .p-menu > div { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 11px; }
-.p-sheet { position: absolute; inset: auto 0 0; padding: 16px 12px 18px; border-radius: 22px 22px 0 0; background: #fff; box-shadow: 0 -4px 22px rgba(0, 0, 0, .16); display: grid; gap: 14px; animation: p-up .3s ease-out; }
+.p-sheet { position: absolute; inset: auto 0 0; padding: 16px 14px 18px; border-radius: 22px 22px 0 0; background: #fff; box-shadow: 0 -4px 22px rgba(0, 0, 0, .16); display: grid; gap: 14px; animation: p-up .3s ease-out; }
 .p-sheet.tall, .p-sheet.full { gap: 6px; }
 .p-sheet.full { inset: 14px 0 0; align-content: start; }
 .p-apps { display: flex; justify-content: space-between; }
@@ -44,6 +44,17 @@ main.wrap { padding-bottom: 96px; scroll-margin-top: 64px; }
 .p-home b { width: 48px; height: 48px; border-radius: 12px; background: rgba(255, 255, 255, .6); }
 .p-home span { display: grid; justify-items: center; gap: 3px; border-radius: 14px; font-size: 11px; }
 .p-home img { width: 48px; height: 48px; border-radius: 12px; }
+.p-round.dim { color: #b9b2a6; }
+.p-url.in { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; font-size: 10px; white-space: nowrap; }
+.p-url.in i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
+.p-url.in svg { width: 15px; height: 15px; }
+.p-menu.mid { inset-inline: 38px; width: auto; }
+.p-more { margin: -6px -2px 0 0; justify-self: end; font-size: 9.5px; font-weight: 500; }
+.p-group { border-radius: 16px; background: #f4f1ea; }
+.p-group > div { display: flex; align-items: center; gap: 8px; min-height: 31px; padding: 0 12px; border-radius: 12px; }
+.p-group > div + div:not(.hit) { border-top: 1px solid #e6e0d4; border-radius: 0; }
+.p-group .ln { width: 50%; }
+.p-group bdi { white-space: nowrap; font-size: 11.5px; }
 /* where to press */
 .p-screen .hit { position: relative; outline: 3px solid var(--red); outline-offset: 1px; animation: p-hit 1.1s ease-in-out infinite; }
 @keyframes p-hit { 50% { outline-offset: 5px; outline-color: rgba(214, 58, 34, .35); } }
