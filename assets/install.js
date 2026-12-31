@@ -1,7 +1,10 @@
+// The sheet a page opens with navigator.share has no "Add to Home Screen" (tried
+// on Safari 27), so the reader has to go through Safari's own menu.
+//
 // install.html on an iPhone in Safari: a drawn phone that shows where to press,
 // one step at a time. The words on its buttons follow the phone's own language,
 // not the store's, because those are the words the reader has to find.
-import { t, lang, toast } from "/assets/app.js?v=20261231j";
+import { t, lang, toast } from "/assets/app.js?v=20261231k";
 
 const ua = navigator.userAgent;
 const ipad = !/iPhone|iPod/.test(ua);
@@ -75,14 +78,6 @@ export function showSteps(main) {
   items.forEach((li, i) => { li.firstChild.onclick = () => { clearInterval(timer); show(i); main.scrollIntoView({ block: "start", behavior: "smooth" }); }; });
   show(0);
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) play();
-}
-
-/** A trial of ours at install.html?try=1: does the sheet a page can open by itself offer the Home Screen too? */
-export function tryShare(main) {
-  const b = document.createElement("button");
-  b.className = "btn btn-primary btn-block"; b.textContent = "تجربة: افتح قائمة المشاركة";
-  b.onclick = () => navigator.share({ url: location.origin + "/install.html" }).catch(() => {});
-  main.querySelector(".panel").prepend(b);
 }
 
 /** Inside Instagram, Chrome and the like the way to the Home Screen starts in Safari. */
