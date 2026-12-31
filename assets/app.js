@@ -2,7 +2,7 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231g";
+import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231h";
 export { t, lang, onIphone };
 
 // Added to the Home Screen and opened from there. Only iPhone and iPad have
@@ -24,7 +24,7 @@ export const CFG = {
   appLink: "https://link.ah-mar.app",
   // Card payments through Paddle (merchant of record). Hidden since 31 Dec
   // 2026: Paddle refuses our key ("not permitted"). `on: true` brings it back.
-  paddle: { on: false, token: "live_2d66e79c9816e55569ef3c09ebe", environment: "production" },
+  paddle: { on: true, token: "live_2d66e79c9816e55569ef3c09ebe", environment: "production" },
 };
 
 /* ------------------------------------------------------------------ */
