@@ -218,3 +218,4 @@
   .noir *, .noir *::before, .noir *::after { animation: none !important; transition: none !important; }
   .rain { display: none; }
 }
+@media (max-width: 520px) { .noir .lang-pick { background: transparent; border-color: rgba(239, 231, 216, .25); } }

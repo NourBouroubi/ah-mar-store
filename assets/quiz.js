@@ -7,7 +7,7 @@
 // right, how many points. This page only draws the last state it was sent, so
 // a reload or a dropped connection lands exactly where everyone else is.
 
-import { CFG, api, getUser, coverUrl, openInAppUrl, signInWithGoogle, esc, toast, ICON, t, lang } from "/assets/app.js?v=20261231d";
+import { CFG, api, getUser, coverUrl, openInAppUrl, signInWithGoogle, esc, toast, ICON, t, lang } from "/assets/app.js?v=20261231e";
 import { crowds, lamps, score, clashScore, fives, championSide } from "/assets/duel.js?v=20261225e";
 import { Film } from "/assets/ads.js?v=20261230a";
 import { Arena, fruit, loadSounds, playSound } from "/assets/arena.js?v=20261225e";

@@ -43,7 +43,7 @@ main { flex: 1; }
   border-bottom: 1px solid var(--line);
 }
 .top .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
-.nav-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -10px -6px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink); }
+.nav-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-inline: -10px -6px; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; }
 .nav-icon svg { width: 24px; height: 24px; }
 [dir="ltr"] #nav-back svg { transform: scaleX(-1); }
 .brand { flex: none; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }

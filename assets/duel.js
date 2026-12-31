@@ -1,6 +1,6 @@
 // Men against women, as the contest page and the broadcast screen draw it: the
 // green rind for the men, red for the women, on the dark of the seeds.
-import { esc } from "/assets/app.js?v=20261231d";
+import { esc } from "/assets/app.js?v=20261231e";
 import { fruit } from "/assets/arena.js?v=20261225e";
 
 const SEED = "M0-10C3.2-3.5 3.2 5.8 0 10C-3.2 5.8-3.2-3.5 0-10Z";
