@@ -2,7 +2,7 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic } from "/assets/i18n.js?v=20261230c";
+import { t, lang, LANGS, setLang, applyStatic } from "/assets/i18n.js?v=20261231b";
 export { t, lang };
 
 export const CFG = {
@@ -82,6 +82,32 @@ export function signInWithGoogle(returnTo = location.href) {
   url.searchParams.set("success", returnTo);
   url.searchParams.set("failure", failure.toString());
   location.href = url.toString();
+}
+
+/** Apple's own sheet, then the same account the app makes for that Apple ID. */
+let appleReady;
+export function loadApple() {
+  return appleReady ??= new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js";
+    s.onload = () => {
+      window.AppleID.auth.init({ clientId: "com.melon.book.web", scope: "name email", redirectURI: "https://store.ah-mar.app/account.html", usePopup: true });
+      resolve();
+    };
+    s.onerror = () => { appleReady = null; reject(new Error("apple")); };
+    document.head.append(s);
+  });
+}
+/** Call it straight from the tap, after loadApple: Safari blocks a late window. */
+export async function signInWithApple() {
+  const { authorization, user } = await window.AppleID.auth.signIn();
+  const exec = await api("/functions/apple_auth_web/executions", {
+    method: "POST",
+    body: { async: false, method: "POST", path: "/", body: JSON.stringify({ identityToken: authorization.id_token, givenName: user?.name?.firstName, familyName: user?.name?.lastName }) },
+  });
+  const data = JSON.parse(exec.responseBody || "{}");
+  if (!data.success) throw new ApiError(data.error || "server", exec.responseStatusCode || 500);
+  return verifyEmailCode(data.userId, data.secret);
 }
 
 /** Sends a 6-digit code. Returns the userId the code belongs to. */
@@ -242,6 +268,7 @@ export const ICON = {
   phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
   card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.1-2.01-3.77-2.04-1.6-.16-3.13.94-3.94.94-.81 0-2.07-.92-3.4-.9-1.75.03-3.36 1.02-4.26 2.58-1.82 3.15-.47 7.82 1.3 10.38.87 1.25 1.9 2.66 3.26 2.6 1.31-.05 1.8-.84 3.38-.84 1.58 0 2.02.84 3.4.82 1.41-.03 2.3-1.27 3.16-2.53 1-1.45 1.41-2.86 1.43-2.93-.03-.01-2.75-1.05-2.78-4.17zM14.45 4.9c.72-.87 1.2-2.08 1.07-3.29-1.03.04-2.29.69-3.03 1.56-.67.77-1.25 2-1.1 3.18 1.16.09 2.34-.59 3.06-1.45z"/></svg>',
   google: '<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>',
 };
 

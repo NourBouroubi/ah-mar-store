@@ -15,22 +15,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Scheherazade+New:wght@400;700&family=Cairo:wght@400;700&family=Tajawal:wght@400;700&display=swap">
-  <link rel="stylesheet" href="/assets/read.css?v=20261231a">
+  <link rel="stylesheet" href="/assets/read.css?v=20261231b">
 </head>
 <body>
   <header><a href="/" aria-label="رجوع إلى المتجر">→</a><h1 id="title"></h1><span id="where"></span></header>
   <div id="stage"><canvas id="page" tabindex="0" aria-label="صفحة القراءة"></canvas><div id="toast" role="status"></div></div>
   <div id="bar"><i></i></div>
   <div id="thread" hidden><span id="threadText"></span><button id="threadOff">إلغاء</button></div>
+  <button id="guest" hidden>سجّل الدخول لفتح كتابك</button>
   <nav id="tools">
     <button id="index">الفهرس</button>
+    <button id="search">بحث</button>
     <button id="mark" aria-pressed="false">علامة</button>
     <button id="auto" aria-pressed="false">تلقائي</button>
-    <button id="look">المظهر</button>
+    <button id="look">خيارات</button>
   </nav>
 
   <dialog id="pick"><h2>ماذا تريد أن تفعل؟</h2><p id="picked"></p>
     <button class="main" id="toCard">بطاقة اقتباس</button>
+    <button id="toNote">ملاحظة</button>
     <div class="row" id="inks" role="group" aria-label="تظليل"></div>
     <button data-close>إغلاق</button></dialog>
 
@@ -42,7 +45,20 @@
   <dialog id="toc"><div class="row tabs"><button data-tab="chapters">الفصول</button><button data-tab="marks">العلامات</button><button data-tab="lights">التظليل</button></div>
     <div id="list"></div><button data-close>إغلاق</button></dialog>
 
+  <dialog id="find" class="top"><form id="findForm" class="row"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="ابحث في الكتاب" placeholder="ابحث في الكتاب"><button class="main">بحث</button></form>
+    <div id="hits"></div><button data-close>إغلاق</button></dialog>
+
+  <dialog id="note" class="top"><h2>ملاحظتك</h2><p id="noteOn"></p><textarea id="noteText" rows="4" maxlength="1000" aria-label="الملاحظة"></textarea>
+    <div class="row"><button class="main" id="noteSave">حفظ</button><button data-close>إلغاء</button></div></dialog>
+
+  <dialog id="say"><h2 id="sayTitle"></h2><p id="sayText"></p><div class="row" id="sayDo"></div></dialog>
+
+  <dialog id="dedi">
+    <div id="ask"><p>قبل أن تبدأ...</p><h2>كيف تشعر الآن؟</h2><p>لكل حالٍ إهداء كُتب لها</p><div id="moods"></div><button data-close>تخطَّ</button></div>
+    <div id="given" hidden><p>إهداء خاص لك</p><h2 id="dediTo"></h2><p id="dediText"></p><p id="dediMood"></p><p>مع تحيات يَّاش</p><p id="dediDay"></p><button class="main" data-close>ابدأ القراءة</button></div></dialog>
+
   <dialog id="looks">
+    <h2>أصوات القراءة</h2><div class="row" id="sounds"></div>
     <h2>الخط</h2><div class="row" id="fonts"></div>
     <label>حجم الخط<input id="size" type="range" min="18" max="34"></label>
     <label>الأسطر الواضحة<input id="rows" type="range" min="3" max="7"></label>
@@ -50,7 +66,9 @@
     <h2>تباعد الأسطر</h2><div class="row" id="gaps"></div>
     <h2>الهوامش</h2><div class="row" id="margins"></div>
     <h2>الخلفية</h2><div class="row" id="papers"></div>
+    <button id="dediAgain">إهداء الكتاب</button>
     <button id="how">تثبيت القارئ على الآيفون</button>
+    <div class="item"><span class="go" id="account"></span><button id="signIn">تسجيل الدخول</button></div>
     <button data-close>إغلاق</button></dialog>
 
   <dialog id="install"><img src="/assets/apple-touch-icon.png" alt="" width="72" height="72"><h2>ثبّت القارئ على هاتفك</h2>
@@ -58,6 +76,6 @@
       <li>اضغط زر المشاركة <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>، وقد تجده داخل زر النقاط الثلاث.</li>
       <li>اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li></ol>
     <button class="main" data-close>فهمت</button></dialog>
-  <script type="module" src="/assets/read.js?v=20261231a"></script>
+  <script type="module" src="/assets/read.js?v=20261231b"></script>
 </body>
 </html>

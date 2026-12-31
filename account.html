@@ -20,7 +20,7 @@
   <footer id="foot"></footer>
 
   <script type="module">
-    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, sendEmailCode, verifyEmailCode, signOut, coverUrl, openInAppUrl, bookUrl, esc, toast, ICON, t } from "/assets/app.js?v=20261230c";
+    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, loadApple, signInWithApple, sendEmailCode, verifyEmailCode, signOut, coverUrl, openInAppUrl, bookUrl, esc, toast, ICON, t } from "/assets/app.js?v=20261231b";
 
     const main = document.getElementById("main");
     const params = new URLSearchParams(location.search);
@@ -44,6 +44,7 @@
         <p>${t("signInP")}</p>
         ${params.get("error") ? `<p class="error">${t("oauthError")}</p>` : ""}
         <div class="stack">
+          <button class="btn btn-block" id="apple" style="background:#000;color:#fff" disabled>${ICON.apple}${t("apple")}</button>
           <button class="btn btn-ghost btn-block" id="google">${ICON.google}${t("google")}</button>
         </div>
         <div class="divider">${t("orEmail")}</div>
@@ -60,7 +61,6 @@
           <button class="link" type="button" id="back">${t("changeEmail")}</button>
         </form>
         <p class="error" id="err"></p>
-        <p class="muted" style="margin:6px 0 0">${t("appleHint")}</p>
       </div>`;
 
       const err = document.getElementById("err");
@@ -70,6 +70,20 @@
 
       document.getElementById("google").onclick = () =>
         signInWithGoogle(new URL(next || "/account.html", location.origin).toString());
+
+      const apple = document.getElementById("apple");
+      loadApple().then(() => { apple.disabled = false; }, () => { apple.hidden = true; });
+      apple.onclick = async () => {
+        err.textContent = "";
+        apple.disabled = true;
+        try {
+          await signInWithApple();
+          location.replace(next || "/account.html");
+        } catch (ex) {
+          if (!/popup_closed|user_cancel/.test(ex?.error || "")) err.textContent = t("appleFail");
+          apple.disabled = false;
+        }
+      };
 
       emailForm.onsubmit = async (e) => {
         e.preventDefault();

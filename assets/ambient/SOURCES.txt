@@ -1,0 +1,14 @@
+Ambient loops for the text reader (lib/app/text_reader/reader_ambience.dart).
+
+The same five Pixabay recordings the live stream's nature sounds play
+(background_sound_controller.dart), bundled so the reader never downloads
+them. Pixabay Content License: free to use inside an app; not to be
+redistributed as standalone audio files.
+
+Re-encoded 2026-10-19 with `afconvert -f m4af -d aac -b 48000`, full length.
+
+rain.m4a   https://cdn.pixabay.com/audio/2022/05/13/audio_257112ce99.mp3
+forest.m4a https://cdn.pixabay.com/audio/2025/02/03/audio_7599bcb342.mp3
+sea.m4a    https://cdn.pixabay.com/audio/2022/06/07/audio_b9bd4170e4.mp3
+fire.m4a   https://cdn.pixabay.com/audio/2023/11/25/audio_41a3f1192f.mp3
+night.m4a  https://cdn.pixabay.com/audio/2022/02/07/audio_51b5acd355.mp3
