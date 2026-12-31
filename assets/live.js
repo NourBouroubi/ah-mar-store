@@ -7,7 +7,10 @@
 //  * reaction  -> atomic increment on live_reaction_counts
 //  * presence  -> heartbeat upsert in live_presence (doc id = user id)
 
-import { CFG, api, getUser, getCatalog, getOwnedIds, signInWithGoogle, esc, toast, t, lang } from "/assets/app.js?v=20261231f";
+import { CFG, api, getUser, getCatalog, getOwnedIds, signInWithGoogle, onIphone, esc, toast, t, lang } from "/assets/app.js?v=20261231g";
+
+// iPhone readers mostly come with their Apple account, which only the account page offers.
+const signIn = () => { if (onIphone) location.href = "/account.html?next=" + encodeURIComponent(location.pathname + location.search); else signInWithGoogle(location.href); };
 
 // Self-hosted: jsDelivr's own +esm build of this SDK imports
 // "/npm/sdp-transform@2.15.0/+esm", which jsDelivr cannot build (404 -- the
@@ -187,7 +190,7 @@ async function renderStream(id) {
       </aside>
     </div>`;
 
-  document.getElementById("login")?.addEventListener("click", () => signInWithGoogle(location.href));
+  document.getElementById("login")?.addEventListener("click", () => signIn());
   const hasBooksP = user ? viewerHasBooks(user) : Promise.resolve(false);
 
   if (live) startLive(s, user);
@@ -326,7 +329,7 @@ function startLive(s, user) {
   }
   if (!user) {
     overlay(`<div><p>${t("signInToListen")}</p><button class="btn btn-primary" id="login2">${t("signIn")}</button></div>`);
-    document.getElementById("login2").onclick = () => signInWithGoogle(location.href);
+    document.getElementById("login2").onclick = () => signIn();
     return;
   }
   overlay(`<button class="btn btn-primary listen" id="listen">▶ ${t("listen")}</button>`);
@@ -425,7 +428,7 @@ async function startArchive(s, fileId, user) {
   if (!user) {
     // The recording is stored with read("users").
     overlay(`<div><p>${t("signInToWatch")}</p><button class="btn btn-primary" id="login2">${t("signIn")}</button></div>`);
-    document.getElementById("login2").onclick = () => signInWithGoogle(location.href);
+    document.getElementById("login2").onclick = () => signIn();
   } else {
     const vid = document.getElementById("vid");
     vid.src = `${CFG.endpoint}/storage/buckets/${RECORDING_BUCKET}/files/${encodeURIComponent(fileId)}/view?project=${CFG.project}`;

@@ -7,7 +7,7 @@
 // right, how many points. This page only draws the last state it was sent, so
 // a reload or a dropped connection lands exactly where everyone else is.
 
-import { CFG, api, getUser, coverUrl, openInAppUrl, signInWithGoogle, esc, toast, ICON, t, lang } from "/assets/app.js?v=20261231f";
+import { CFG, api, getUser, coverUrl, openInAppUrl, signInWithGoogle, pushState, esc, toast, ICON, t, lang } from "/assets/app.js?v=20261231g";
 import { crowds, lamps, score, clashScore, fives, championSide } from "/assets/duel.js?v=20261225e";
 import { Film } from "/assets/ads.js?v=20261230a";
 import { Arena, fruit, loadSounds, playSound } from "/assets/arena.js?v=20261225e";
@@ -264,7 +264,7 @@ async function drawHero() {
   const when = (at) => new Intl.DateTimeFormat(lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : "en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(at));
   let top;
   if (s.live) top = `<h1>${tr("onAir")}</h1><p dir="auto">${esc(s.live.title)}</p><p><b id="entry"></b></p>${s.live.online > 1 ? `<p>${tr("onAirP", { n: nf.format(s.live.online) })}</p>` : ""}${join(tr(user ? "enter" : "signInPlay"))}`;
-  else top = `${s.next ? `<p>${tr("next")}</p><h1 dir="auto">${esc(s.next.title)}</h1><p><b>${esc(when(s.next.startsAt))}</b></p>${s.next.startsAt > s.now ? `<a class="hub-cal" href="${BASE}/next.ics">${tr("toCalendar")}</a><p class="hub-calwhy">${tr("toCalendarWhy")}</p>` : ""}` : `<h1>${tr("title")}</h1>${v ? "" : `<p>${tr("soon")}</p>`}`}
+  else top = `${s.next ? `<p>${tr("next")}</p><h1 dir="auto">${esc(s.next.title)}</h1><p><b>${esc(when(s.next.startsAt))}</b></p>${s.next.startsAt > s.now && pushState() !== "granted" ? `<a class="hub-cal" href="${BASE}/next.ics">${tr("toCalendar")}</a><p class="hub-calwhy">${tr("toCalendarWhy")}</p>` : ""}` : `<h1>${tr("title")}</h1>${v ? "" : `<p>${tr("soon")}</p>`}`}
     ${v ? `<h2>${tr("voteTitle")}</h2><p>${tr("voteHint")}</p>${voteList(v, mine < 0 ? null : mine)}${mine < 0 ? "" : `<p>${tr("votes", { n: nf.format(v.counts.reduce((a, b) => a + b, 0)) })}</p>`}` : ""}${user ? "" : join(tr("signInPlay"))}`;
   hero.innerHTML = `<div class="hub-top">${top}</div><div class="hub-rind"><svg class="s-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="c" d="M0 0Q50 156 100 0V100H0Z"/><path class="g" d="M0 22Q50 178 100 22V101H0Z"/></svg><p>${tr("how1")}</p><p>${tr("rules")} ${tr("rulesReturn")}</p></div>`;
   const signIn = () => { location.href = "/account.html?next=/quiz.html"; };

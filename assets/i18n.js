@@ -113,7 +113,7 @@ const D = {
   donePWeb: { ar: "كتابك جاهز. اضغط وابدأ القراءة.", fr: "Votre livre est prêt. Touchez pour commencer.", en: "Your book is ready. Tap to start reading." },
 
   installTitle: { ar: "أضف أحمر إلى شاشة هاتفك أولًا", fr: "Ajoutez d'abord Ahmar à votre écran d'accueil", en: "First, add Ahmar to your Home Screen" },
-  installP: { ar: "على iPhone يعمل أحمر من شاشة الهاتف مثل أي تطبيق: منها تسجّل دخولك وتشتري وتقرأ وتصلك الإشعارات.", fr: "Sur iPhone, Ahmar s'ouvre depuis l'écran d'accueil comme une application : connexion, achats, lecture et notifications.", en: "On iPhone, Ahmar opens from your Home Screen like any app: sign in, buy, read and get notifications there." },
+  installP: { ar: "على iPhone يعمل أحمر من شاشة الهاتف مثل أي تطبيق: منها تشتري وتقرأ وتدخل المسابقة والبث المباشر وتصلك الإشعارات.", fr: "Sur iPhone, Ahmar s'ouvre depuis l'écran d'accueil comme une application : achats, lecture, concours, directs et notifications.", en: "On iPhone, Ahmar opens from your Home Screen like any app: buy, read, join contests and lives, and get notifications there." },
   install1: { ar: "اضغط زر المشاركة", fr: "Touchez le bouton Partager", en: "Tap the Share button" },
   install1b: { ar: "إن لم يظهر أسفل الشاشة، فاضغط النقاط الثلاث ••• أولًا.", fr: "S'il n'est pas visible, touchez d'abord les trois points •••.", en: "If you don't see it, tap the three dots ••• first." },
   install2: { ar: "اختر «إضافة إلى الشاشة الرئيسية»", fr: "Choisissez « Sur l'écran d'accueil »", en: "Choose “Add to Home Screen”" },
@@ -128,7 +128,7 @@ const D = {
   addFirst: { ar: "أضف أحمر إلى شاشتك للشراء", fr: "Ajouter Ahmar pour acheter", en: "Add Ahmar to buy" },
   addFirstFree: { ar: "أضف أحمر إلى شاشتك لأخذ الكتاب", fr: "Ajouter Ahmar pour l'obtenir", en: "Add Ahmar to get this book" },
   pushTitle: { ar: "لا يفتك جديد أحمر", fr: "Ne manquez rien d'Ahmar", en: "Don't miss what's new" },
-  pushP: { ar: "كتاب جديد، بثّ مباشر، إعلان مهم: يصلك إشعار على هاتفك.", fr: "Nouveau livre, direct, annonce : recevez une notification.", en: "New books, live streams, announcements: get a notification." },
+  pushP: { ar: "كتاب جديد، مسابقة، بثّ مباشر: يصلك إشعار على هاتفك.", fr: "Nouveau livre, concours, direct : recevez une notification.", en: "New books, contests, live streams: get a notification." },
   pushOn: { ar: "فعّل الإشعارات", fr: "Activer", en: "Turn on" },
   pushDone: { ar: "الإشعارات مفعّلة", fr: "Notifications activées", en: "Notifications are on" },
   pushNo: { ar: "لم تُفعّل الإشعارات. تجدها في إعدادات iPhone، ثم الإشعارات، ثم أحمر.", fr: "Non activées. Réglages iPhone > Notifications > Ahmar.", en: "Not turned on. See iPhone Settings > Notifications > Ahmar." },

@@ -2,7 +2,7 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231f";
+import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231g";
 export { t, lang, onIphone };
 
 // Added to the Home Screen and opened from there. Only iPhone and iPad have
@@ -230,16 +230,27 @@ async function joinPush() {
   const [{ initializeApp, getApps }, { getMessaging, getToken }] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-messaging.js")]);
   const token = await getToken(getMessaging(getApps()[0] || initializeApp(FIREBASE)), { serviceWorkerRegistration: reg });
   const old = JSON.parse(store(PUSH_KEY) || "null");
-  if (old?.token === token && Date.now() - old.at < 7 * 86400000) return;
+  if (old?.v === 2 && old.token === token && Date.now() - old.at < 7 * 86400000) return;
   const exec = await api("/functions/6a9d6c26001d87a97bd7/executions", { method: "POST", body: { async: false, method: "POST", path: "/", body: JSON.stringify({ action: "web_push", token }) } });
   if (!JSON.parse(exec.responseBody || "{}").success) throw new Error("push");
-  store(PUSH_KEY, JSON.stringify({ token, at: Date.now() }));
+  store(PUSH_KEY, JSON.stringify({ v: 2, token, at: Date.now() }));
 }
 /** Straight from a tap: Safari asks for permission only then. */
 export async function askPush() {
   if (await Notification.requestPermission() !== "granted") return false;
   await joinPush();
   return true;
+}
+/** The card that offers notifications, where they can still be turned on. */
+export function offerPush(box) {
+  if (!box || pushState() !== "default") return;
+  box.innerHTML = `<div class="push-card"><div><b>${t("pushTitle")}</b><p>${t("pushP")}</p></div><button class="btn btn-primary btn-sm">${t("pushOn")}</button></div>`;
+  const go = box.querySelector("button");
+  go.onclick = async () => {
+    go.disabled = true;
+    try { const ok = await askPush(); toast(t(ok ? "pushDone" : "pushNo")); box.innerHTML = ""; }
+    catch { toast(t("pushFail")); go.disabled = false; }
+  };
 }
 function keepPush() { if (pushState() === "granted") joinPush().catch(() => {}); }
 

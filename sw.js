@@ -5,7 +5,7 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {
   let m = {}; try { m = e.data.json(); } catch { /* shown with the name alone */ }
   const n = m.notification || {}, d = m.data || {};
-  e.waitUntil(self.registration.showNotification(n.title || d.title || "أحمر", { body: n.body || d.body || "", icon: "/assets/logo-192.png", lang: "ar", dir: "auto", data: { to: open(d) } }));
+  e.waitUntil(self.registration.showNotification(n.title || d.title || "أحمر", { body: n.body || d.body || "", icon: "/assets/logo-192.png", lang: "ar", dir: "auto", ...(n.tag && { tag: n.tag, renotify: true }), data: { to: open(d) } }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close(); const to = e.notification.data?.to || "/";
