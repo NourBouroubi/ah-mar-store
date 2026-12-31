@@ -2,8 +2,16 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231e";
+import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231f";
 export { t, lang, onIphone };
+
+// Added to the Home Screen and opened from there. Only iPhone and iPad have
+// navigator.standalone, so this is never true on Android.
+export const installed = navigator.standalone === true;
+// On iPhone the account, buying and reading live in the installed store. A
+// phone's Safari and its Home Screen do not share a sign-in, so it comes first.
+export const mustInstall = onIphone && !installed;
+export const INSTALL = "/install.html";
 
 export const CFG = {
   endpoint: "https://backend.ah-mar.app/v1",
@@ -14,8 +22,9 @@ export const CFG = {
   coverBucket: "68b7621800212a5fa3a8",
   cacheUrl: "https://backend.ah-mar.app/v1/storage/buckets/store_cache/files/store_cache_v1/view?project=6966d5030009343737c1",
   appLink: "https://link.ah-mar.app",
-  // Card payments through Paddle (merchant of record). Empty token = hidden.
-  paddle: { token: "live_2d66e79c9816e55569ef3c09ebe", environment: "production" },
+  // Card payments through Paddle (merchant of record). Hidden since 31 Dec
+  // 2026: Paddle refuses our key ("not permitted"). `on: true` brings it back.
+  paddle: { on: false, token: "live_2d66e79c9816e55569ef3c09ebe", environment: "production" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -205,6 +214,36 @@ export async function startCheckout(bookIds, method) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Notifications: the installed store on iPhone only                    */
+/* ------------------------------------------------------------------ */
+
+// The public half of the app's own Firebase project; nothing secret.
+const FIREBASE = { apiKey: "AIzaSyAuVu9SSydVl4C8xoMvn993iyCeqDKlpBI", appId: "1:613551565685:web:4b378404d215d30fe8813c", messagingSenderId: "613551565685", projectId: "yash-ec3b8" };
+const PUSH_KEY = "ahmar_push";
+export const canPush = () => installed && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+export const pushState = () => (!canPush() ? "none" : Notification.permission === "granted" && !store(PUSH_KEY) ? "default" : Notification.permission);
+
+async function joinPush() {
+  const reg = await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  const base = "https://www.gstatic.com/firebasejs/12.6.0/";
+  const [{ initializeApp, getApps }, { getMessaging, getToken }] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-messaging.js")]);
+  const token = await getToken(getMessaging(getApps()[0] || initializeApp(FIREBASE)), { serviceWorkerRegistration: reg });
+  const old = JSON.parse(store(PUSH_KEY) || "null");
+  if (old?.token === token && Date.now() - old.at < 7 * 86400000) return;
+  const exec = await api("/functions/6a9d6c26001d87a97bd7/executions", { method: "POST", body: { async: false, method: "POST", path: "/", body: JSON.stringify({ action: "web_push", token }) } });
+  if (!JSON.parse(exec.responseBody || "{}").success) throw new Error("push");
+  store(PUSH_KEY, JSON.stringify({ token, at: Date.now() }));
+}
+/** Straight from a tap: Safari asks for permission only then. */
+export async function askPush() {
+  if (await Notification.requestPermission() !== "granted") return false;
+  await joinPush();
+  return true;
+}
+function keepPush() { if (pushState() === "granted") joinPush().catch(() => {}); }
+
+/* ------------------------------------------------------------------ */
 /* Helpers                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -230,7 +269,7 @@ export function usdCents(dzd) {
   return dollars < 1 ? 99 : dollars * 100 - 1;
 }
 export const formatUsd = (cents) => `$${(cents / 100).toFixed(2)}`;
-export const paddleEnabled = () => Boolean(CFG.paddle.token);
+export const paddleEnabled = () => Boolean(CFG.paddle.on && CFG.paddle.token);
 
 let paddleReady;
 export function loadPaddle() {
@@ -320,6 +359,7 @@ export async function mountLayout() {
     }).catch(() => {});
     getUser().then((user) => {
       if (!user) return;
+      if (installed) keepPush();
       const nav = document.getElementById("nav-user");
       const name = user.name || user.email || t("myAccount");
       nav.outerHTML = `<a class="user-chip" href="/account.html" title="${esc(t("myLibrary"))}"><span class="avatar">${esc(name.trim()[0] || "?")}</span><span>${esc(name)}</span></a>`;

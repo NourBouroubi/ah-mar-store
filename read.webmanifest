@@ -1,1 +1,1 @@
-{"name":"أحمر","short_name":"أحمر","lang":"ar","dir":"rtl","id":"/read.html","start_url":"/account.html","scope":"/","display":"standalone","background_color":"#f8efdf","theme_color":"#f8efdf","icons":[{"src":"/assets/logo-192.png","sizes":"192x192","type":"image/png"}]}
+{"name":"أحمر","short_name":"أحمر","lang":"ar","dir":"rtl","id":"/read.html","start_url":"/account.html?home=1","scope":"/","display":"standalone","background_color":"#f8efdf","theme_color":"#f8efdf","icons":[{"src":"/assets/logo-192.png","sizes":"192x192","type":"image/png"}]}

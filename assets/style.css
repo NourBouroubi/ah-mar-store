@@ -361,3 +361,16 @@ main { flex: 1; }
   .top:has(#nav-back):has(#nav-quiz:not([hidden])) .brand { display: none; }
 }
 @media (max-width: 380px) { .toolbar .search { min-width: 0; } }
+
+/* Adding the store to an iPhone's Home Screen */
+.install > img { border-radius: 19px; margin: 0 auto; }
+.install ol { list-style: none; margin: 0; padding: 0; text-align: start; }
+.install li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.install li b, .install li small { display: block; line-height: 1.6; }
+.install li small { color: var(--ink-2); font-size: .9rem; }
+.install .pic { flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: #f3ede2; color: var(--ink); }
+.install .pic svg { width: 26px; height: 26px; }
+.install .pic img { border-radius: 7px; }
+.push-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 20px; padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+.push-card p { margin: 2px 0 0; color: var(--ink-2); font-size: .9rem; line-height: 1.6; }
+.push-card .btn { flex: none; }

@@ -4,9 +4,9 @@
 // A paid book must NEVER be put here, nor the key that opens one: this file is
 // public. The book comes from ahmar-read, a server that checks the account and
 // hands out a few paragraphs at a time.
-import { CFG, api, signOut, getCatalog, onIphone as phone } from "/assets/app.js?v=20261231e";
-import { Card, GROUNDS, BRUSHES, loadPicture } from "/assets/card.js?v=20261231e";
-import { Pages } from "/assets/pages.js?v=20261231e";
+import { CFG, api, signOut, getCatalog, onIphone as phone, mustInstall, INSTALL, openInAppUrl } from "/assets/app.js?v=20261231f";
+import { Card, GROUNDS, BRUSHES, loadPicture } from "/assets/card.js?v=20261231f";
+import { Pages } from "/assets/pages.js?v=20261231f";
 const READ = new URLSearchParams(location.search).get("dev") && location.hostname === "127.0.0.1" ? "http://127.0.0.1:8792/read" : "https://backend.ah-mar.app/read";
 const QUERY = new URLSearchParams(location.search), BOOK = QUERY.get("b") || "";
 const FAKE = "يد من في ما كل ثم لون باب نهر بيت سوق ملح قمر قميص حديقة يمشي فوق قديم كراسي سماء زرقاء القطار بائع التفاح مدرسة بعيدة يحمل مظلة رسائل السمك القطة جدار أبيض الحارس لطائر صغير اشترى خبزا دكان الزاوية بينما الغيوم الأطفال والمسافرون بالمفاتيح والحكايات".split(" ");
@@ -348,7 +348,6 @@ async function choose(mood) {
 $("dediAgain").onclick = () => { $("looks").close(); dedicate(); };
 
 $("look").onclick = () => $("looks").showModal();
-$("how").onclick = () => { $("looks").close(); $("install").showModal(); };
 document.querySelectorAll("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) d.close(); else if (e.target === d) { const b = d.getBoundingClientRect(); if (e.clientY < b.top || e.clientY > b.bottom) d.close(); } }));
 
 // ---- start ----
@@ -389,14 +388,15 @@ async function fetchAt(id) {
   }
   return false;
 }
-async function pageAt(n, wanted) {
-  for (let i = 0; i < 8 && wanted(); i++) try { return await ask("/page?n=" + n, undefined, false, true); } catch (e) {
+async function piece(path, wanted, file) {
+  for (let i = 0; i < 8 && wanted(); i++) try { return await ask(path, undefined, false, file); } catch (e) {
     if (e.error === "busy") { closed(e); return null; }
     if (e.error === "slow_down" && e.seconds > 300) { toast("قرأت كثيرًا اليوم. عد بعد ساعة"); return null; }
     if (i) toast(e.error === "slow_down" ? "تمهّل قليلًا، الصفحة قادمة" : "تعذّر الاتصال. أحاول مرة أخرى"); await new Promise((r) => setTimeout(r, Math.min(15, e.seconds || 1 + i * 2) * 1000));
   }
   return null;
 }
+const pageAt = (n, wanted) => piece("/page?n=" + n, wanted), stripAt = (n, i, wanted) => piece(`/strip?n=${n}&i=${i}`, wanted, true);
 let filling = false;
 async function fill() { // keep a few pages ready on both sides of the reader
   if (!book || pdf || filling) return; filling = true;
@@ -423,6 +423,7 @@ async function start() {
     if (e.error === "busy") return closed(e);
     if (e.error === "not_yours") return say("هذا الكتاب ليس في مكتبتك", `دخلت بالحساب ${user.email || user.name}. إن اشتريته بحساب آخر فادخل به.`, ["صفحة الكتاب", () => { location.href = "/book.html?id=" + encodeURIComponent(BOOK); }], ["تبديل الحساب", async () => { await signOut(); signIn(); }]);
     if (e.error === "no_text") return say("هذا الكتاب يُقرأ في تطبيق أحمر", "لا يفتح في هذا القارئ بعد.", home);
+    if (e.error === "iphone_only") return notHere();
     if (e.error === "not_open") return say("القراءة هنا قيد التجربة", "ستفتح لكل القرّاء قريبًا.", home);
     return say("تعذّر فتح الكتاب", "تحقق من الاتصال ثم أعد المحاولة.", again, home);
   }
@@ -430,12 +431,13 @@ async function start() {
   document.body.classList.toggle("pdf", !!book.pages); document.querySelector('[data-tab="chapters"]').textContent = book.pages ? "الصفحات" : "الفصول";
   if (book.pages) {
     $("title").textContent = book.title; document.title = book.title; $("account").textContent = user.email || user.name; $("tools").inert = false; const at = place;
-    pdf?.close(); pdf = new Pages($("sheet"), N, pageAt, (i) => { if (i !== place) { place = i; keep(); } refresh(); }); pdf.go(at); toast("مرّر لتقرأ، وزر «تكبير» لحجم أكبر"); if (READY) greet(); return;
+    pdf?.close(); pdf = new Pages($("sheet"), N, pageAt, stripAt, (i) => { if (i !== place) { place = i; keep(); } refresh(); }); pdf.go(at); toast("المس لتكمل، أو مرّر، و«تكبير» لحجم أكبر"); if (READY) greet(); return;
   }
   if (!await fetchAt(place)) { shut(); return $("say").open || say("تعذّر فتح الكتاب", "تحقق من الاتصال ثم أعد المحاولة.", again, home); }
   $("title").textContent = book.title; document.title = book.title; $("account").textContent = user.email || user.name; $("tools").inert = false;
   layout(); go(to); await loadFont(); layout(); toast("المس لتكمل، واضغط مطولًا على جملة لاقتباسها"); dress(); if (READY) greet();
 }
+const notHere = () => say("القراءة هنا لأجهزة آيفون وآيباد", "افتح كتابك في تطبيق أحمر على هاتفك.", ["فتح التطبيق", () => { location.href = openInAppUrl(BOOK); }], ["المتجر", () => { location.href = "/"; }]);
 $("library").onclick = library;
 // The book is given back as soon as the page is left, and taken again on return.
 function away() { if (!book) return; if (sendTimer) send(); navigator.sendBeacon(READ + "/leave", pass); passAt = 0; }
@@ -446,9 +448,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { sou
 paint(); options(); sounds(); $("tools").inert = true; loadFont().then(layout);
 const ro = new ResizeObserver(() => layout()); ro.observe($("stage"));
 requestAnimationFrame((t) => { last = t; draw(t); });
-const installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 let READY = false;
 const greet = () => { READY = true; if (book?.dedication && !dedication) { dedication = { asked: Date.now() }; keep(); dedicate(); } };
-start();
-if (phone && !installed && !read("seen_install", false)) { write("seen_install", true); $("install").showModal(); $("install").addEventListener("close", greet, { once: true }); }
-else greet();
+const DEV = !READ.startsWith("https");
+if (!DEV && !phone) notHere(); else if (!DEV && mustInstall) location.replace(INSTALL); else { start(); greet(); }

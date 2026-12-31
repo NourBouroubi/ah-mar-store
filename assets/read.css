@@ -28,8 +28,8 @@ body:not(.pdf) #zoom,.pdf [data-text]{display:none}
 .dots{display:flex;justify-content:center}button.dot,.row button.dot{flex:none;width:44px;height:44px;padding:0;background:none}#inks button.dot{width:38px}
 .dot::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 1px #8886}.dot[aria-pressed=true]{background:none}.dot[aria-pressed=true]::before{box-shadow:0 0 0 2px #fff,0 0 0 4.5px #212121}#sel .dot[aria-pressed=true]::before{box-shadow:0 0 0 2.5px #fff}
 #sheet{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;background:var(--soft);outline:0}
-.roll{--shape:.68;margin:0 auto;padding:8px;display:grid;gap:10px;width:100%;max-width:none}.pg{position:relative;aspect-ratio:var(--shape);background:#fff;box-shadow:0 1px 4px #0003}
-.pg canvas{position:static;display:block;touch-action:inherit}.night .pg{filter:invert(.9) hue-rotate(180deg)}
+.roll{--shape:.68;margin:0 auto;padding:42vh 8px 55vh;display:grid;gap:10px;width:100%;max-width:none}.pg{position:relative;aspect-ratio:var(--shape);background:#fff;box-shadow:0 1px 4px #0003}
+.pg{overflow:hidden}.pg canvas{touch-action:inherit}.strip{inset:auto 0;opacity:0;transition:opacity .22s}.strip.on{opacity:1}.night .pg{filter:invert(.9) hue-rotate(180deg)}
 @media(min-width:760px){.roll{padding-inline:max(8px,calc(50% - 380px))}}
 .head{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:1;margin:-8px 0 0;background:var(--bg)}.head h2{flex:1;font-size:18px}.head .x{width:44px;padding:0;background:none}
 .words{display:flex;flex-direction:column;gap:12px}
@@ -45,8 +45,6 @@ h2{margin:0;font-size:16px;font-weight:600}
 .swatch{border:2px solid var(--soft)}.swatch[aria-pressed=true]{border-color:var(--red)}
 label{font-size:16px;font-weight:600}
 input[type=range]{display:block;width:100%;height:36px;margin:0;accent-color:var(--red)}
-#install img{margin:auto;border-radius:16px}#install h2{text-align:center;font-size:20px}
-#install ol{margin:0;padding-inline-start:24px;line-height:2}#install svg{vertical-align:middle}
 #list,#hits{min-height:120px}
 dialog.top{margin:0 auto auto;border-radius:0 0 20px 20px;padding:calc(18px + env(safe-area-inset-top)) 18px 16px}
 input:not([type=range]),textarea{flex:1;width:100%;min-height:44px;padding:9px 14px;border:2px solid var(--soft);border-radius:12px;background:transparent;color:inherit;font:inherit;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
@@ -65,4 +63,4 @@ mark{background:none;color:var(--red);font-weight:600}
 .item .go{display:block;flex:1;background:none;text-align:start;padding:10px 0;line-height:1.6}
 .item small{display:block;font-size:14px;opacity:.75}
 .item i{width:14px;height:14px;border-radius:50%;flex:none}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(prefers-reduced-motion:reduce){#toast,.strip{transition:none}}

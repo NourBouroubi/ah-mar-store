@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/style.css?v=20261231e">
+  <link rel="stylesheet" href="/assets/style.css?v=20261231f">
 </head>
 <body>
   <header id="top"></header>
@@ -20,7 +20,7 @@
   <footer id="foot"></footer>
 
   <script type="module">
-    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, loadApple, signInWithApple, sendEmailCode, verifyEmailCode, signOut, coverUrl, readUrl, onIphone, openInAppUrl, bookUrl, esc, toast, ICON, t } from "/assets/app.js?v=20261231e";
+    import { mountLayout, getUser, getCatalog, getOwnedIds, signInWithGoogle, loadApple, signInWithApple, sendEmailCode, verifyEmailCode, signOut, coverUrl, readUrl, onIphone, openInAppUrl, bookUrl, esc, toast, ICON, t, mustInstall, INSTALL, pushState, askPush } from "/assets/app.js?v=20261231f";
 
     const main = document.getElementById("main");
     const params = new URLSearchParams(location.search);
@@ -31,7 +31,12 @@
     const next = /^\/(?![/\\])/.test(rawNext) && new URL(rawNext, location.origin).origin === location.origin ? rawNext : "";
 
     document.title = `${t("myAccount")} — ${t("metaTitle").split(" — ")[0]}`;
+    // The contest is open to iPhones in Safari too; everything else needs the
+    // store on the Home Screen first.
+    if (mustInstall && !/\/(quiz|live|widget)\.html/.test(rawNext)) { location.replace(INSTALL); await new Promise(() => {}); }
     const user = await getUser();
+    // Opened from the Home Screen: a guest starts in the store.
+    if (params.has("home") && !user) { location.replace("/"); await new Promise(() => {}); }
     mountLayout();
     if (user && next) location.replace(next);
     else if (user) showLibrary(user);
@@ -122,6 +127,18 @@
       };
     }
 
+    function offerPush() {
+      if (pushState() !== "default") return;
+      const box = document.getElementById("push");
+      box.innerHTML = `<div class="push-card"><div><b>${t("pushTitle")}</b><p>${t("pushP")}</p></div><button class="btn btn-primary btn-sm" id="push-on">${t("pushOn")}</button></div>`;
+      const go = document.getElementById("push-on");
+      go.onclick = async () => {
+        go.disabled = true;
+        try { const ok = await askPush(); toast(t(ok ? "pushDone" : "pushNo")); box.innerHTML = ""; }
+        catch { toast(t("pushFail")); go.disabled = false; }
+      };
+    }
+
     async function showLibrary(user) {
       main.innerHTML = `<div class="lib-head">
           <div><h1>${t("myLibrary")}</h1><div class="muted">${esc(user.email || user.name || "")}</div></div>
@@ -132,8 +149,10 @@
             <button class="btn btn-ghost btn-sm" id="out">${t("signOut")}</button>
           </div>
         </div>
+        <div id="push"></div>
         <div class="grid" id="grid"><div class="empty"><div class="spinner" style="margin:auto"></div></div></div>`;
 
+      offerPush();
       document.getElementById("again").onclick = () => location.reload();
       document.getElementById("out").onclick = async () => { await signOut(); location.replace("/"); };
 
