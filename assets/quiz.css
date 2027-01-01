@@ -253,10 +253,6 @@ body.in-studio { overflow: hidden; }
 .rw { display: grid; gap: 10px; }
 .rw-i { display: flex; align-items: center; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
 .rw-i img, .rw-i .ph { width: 48px; height: 70px; object-fit: cover; border-radius: 6px; flex: none; background: var(--green-soft); display: grid; place-items: center; color: var(--green); }
-.rw-i:has(.rw-c:not([hidden])) { flex-wrap: wrap; }
-.rw-c { flex: 1 0 100%; display: grid; gap: 6px; }
-.rw-c[hidden] { display: none; }
-.rw-c input { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: inherit; }
 .rw-i > div { flex: 1; min-width: 0; }
 .rw-i h3 { margin: 0; font-size: 1rem; line-height: 1.5; }
 .rw-bar { height: 5px; border-radius: 5px; background: var(--line); margin-top: 6px; overflow: hidden; }
