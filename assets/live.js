@@ -8,6 +8,7 @@
 //  * presence  -> heartbeat upsert in live_presence (doc id = user id)
 
 import { CFG, api, getUser, getCatalog, getOwnedIds, signInWithGoogle, onIphone, esc, toast, t, lang } from "/assets/app.js?v=20270101a";
+import { keep, within } from "/assets/voice.js?v=20270101c";
 
 // iPhone readers mostly come with their Apple account, which only the account page offers.
 const signIn = () => { if (onIphone) location.href = "/account.html?next=" + encodeURIComponent(location.pathname + location.search); else signInWithGoogle(location.href); };
@@ -345,7 +346,7 @@ function startLive(s, user) {
   document.getElementById("listen").onclick = () => joinCall(s);
 }
 
-let call = null, client = null;
+let call = null, client = null, watched = null, wish = 0, again = 0;
 const audioEls = new Map();
 let pausedNow = false;
 
@@ -362,17 +363,26 @@ function setPaused(p) {
   if (call) overlay(p ? `<div><h2>⏸ ${t("paused")}</h2></div>` : "");
 }
 
-async function joinCall(s) {
+async function joinCall(s, n = 0) {
+  const turn = ++wish;
+  clearTimeout(again);
   overlay(`<span class="spinner"></span>`);
   try {
     const { StreamVideoClient } = await import(STREAM_SDK);
+    if (turn !== wish) return;
     client = new StreamVideoClient({ apiKey: s.token, user: { type: "anonymous" } });
     call = client.call("livestream", s.channel_name);
     try { await call.camera.disable(); await call.microphone.disable(); } catch {}
-    await call.join();
+    const mine = call;
+    await within(mine.join(), 30000);
+    if (turn !== wish) { mine.leave().catch(() => {}); return; }
+    watched = keep(mine, { silent() {}, lost: () => { if (call !== mine) return; leaveCall(); joinCall(s); } });
   } catch (e) {
     console.warn("join failed", e);
-    call = null;
+    if (turn !== wish) return;
+    leaveCall();
+    // It tries again by itself; the button is for who cannot wait.
+    again = setTimeout(() => joinCall(s, n + 1), Math.min(8000, 1000 * 2 ** n) * (0.6 + Math.random() * 0.8));
     overlay(`<div><p>${t("joinFailed")}</p><button class="btn btn-primary" id="listen">${t("tryAgain")}</button></div>`);
     document.getElementById("listen").onclick = () => joinCall(s);
     return;
@@ -382,7 +392,9 @@ async function joinCall(s) {
   const stage = document.getElementById("stage");
   const vid = document.getElementById("vid");
   let unbindVideo = null, videoFor = null;
-  call.state.participants$.subscribe((ps) => {
+  const own = call;
+  own.state.participants$.subscribe((ps) => {
+    if (call !== own) return; // a call already left must not touch the new one's sound
     const remote = ps.filter((p) => !p.isLocalParticipant);
     const host = remote.find((p) => p.userId === "admin_host") || remote[0];
     // Every remote participant's audio, each in its own element.
@@ -410,11 +422,13 @@ async function joinCall(s) {
 }
 
 function leaveCall() {
+  wish++; clearTimeout(again);
+  watched?.(); watched = null;
   for (const a of audioEls.values()) { a.unbind?.(); a.el.srcObject = null; }
   audioEls.clear();
   call?.leave().catch(() => {});
-  client?.disconnectUser?.().catch?.(() => {});
-  call = null;
+  client?.disconnectUser?.()?.catch?.(() => {});
+  call = client = null;
 }
 addEventListener("pagehide", leaveCall);
 

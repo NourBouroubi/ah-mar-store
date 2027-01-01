@@ -10,6 +10,7 @@
 import { CFG, api, getUser, coverUrl, openInAppUrl, signInWithGoogle, pushState, esc, toast, ICON, t, lang } from "/assets/app.js?v=20270101a";
 import { crowds, lamps, score, clashScore, fives, championSide } from "/assets/duel.js?v=20261225e";
 import { Film } from "/assets/ads.js?v=20270101a";
+import { Voice } from "/assets/voice.js?v=20270101c";
 import { Arena, fruit, loadSounds, playSound } from "/assets/arena.js?v=20261225e";
 
 const BASE = CFG.endpoint.replace(/\/v1$/, "/quiz");
@@ -134,6 +135,7 @@ const L = {
   leaveSure: ["اضغط مرة أخرى للخروج", "Appuyez encore pour quitter", "Tap again to leave"],
   reconnect: ["انقطع الاتصال، نعيد المحاولة…", "Connexion perdue, nouvelle tentative…", "Connection lost, trying again…"],
   soundOff: ["الصوت متوقف. اضغط لتشغيله", "Le son est coupé. Touchez pour l'activer", "Sound is off. Tap to turn it on"],
+  soundBack: ["انقطع الصوت، نعيده إليك الآن…", "Son perdu, il revient…", "Sound lost, bringing it back…"],
   online: ["{n} متصل", "{n} en ligne", "{n} online"],
   answeredOf: ["أجاب {n} من {m}", "{n} réponses sur {m}", "{n} of {m} answered"],
   questionWord: ["السؤال", "Question", "Question"],
@@ -497,7 +499,7 @@ document.addEventListener("visibilitychange", () => {
   wake();
   // The phone also stopped the sounds, the voice and the film.
   unlockAudio();
-  for (const a of audioEls.values()) a.el.play().catch(() => blocked(a.el));
+  voice.wake();
   film.resume();
   if (!ws || ws.readyState > 1) { clearTimeout(retryTimer); retry = 0; connect(); return; }
   // It may only look alive: no answer in 2 seconds means a new one.
@@ -1164,8 +1166,7 @@ setInterval(() => {
 
 /* ---- the presenter's voice ---- */
 
-let joinedTo = null, joining = false, rtc = null, rtcClient = null, audioCtx = null;
-const audioEls = new Map();
+let audioCtx = null;
 
 function unlockAudio() {
   // Heard with the phone's side switch on silent too, like the app. iPhone only.
@@ -1175,58 +1176,17 @@ function unlockAudio() {
 
 function soundLabel(k) {
   const b = document.getElementById("s-sound");
-  if (b) { b.hidden = !k; b.textContent = k ? tr(k) : ""; }
+  if (b) { b.hidden = !k; b.textContent = k ? tr(k) : ""; b.onclick = () => { unlockAudio(); voice.wake(); }; }
 }
 
-async function sound(s = state) {
-  if (!s?.channel || joining || joinedTo === s.channel) return;
-  joining = true;
-  hush();
-  try {
-    const { StreamVideoClient } = await import(STREAM_SDK);
-    rtcClient = new StreamVideoClient({ apiKey: s.key, user: { type: "anonymous" } });
-    const c = rtcClient.call("livestream", s.channel);
-    try { await c.camera.disable(); await c.microphone.disable(); } catch {}
-    await c.join();
-    if (!inside) { c.leave().catch(() => {}); return; }
-    rtc = c;
-    joinedTo = s.channel;
-    soundLabel(null);
-    c.state.participants$.subscribe((ps) => {
-      const others = ps.filter((p) => !p.isLocalParticipant);
-      for (const p of others) {
-        if (audioEls.has(p.sessionId)) continue;
-        const a = new Audio(); a.autoplay = true;
-        audioEls.set(p.sessionId, { el: a, unbind: c.bindAudioElement(a, p.sessionId) });
-        a.addEventListener("loadedmetadata", () => a.play().catch(() => blocked(a)));
-      }
-      for (const [id, a] of audioEls) if (!others.some((p) => p.sessionId === id)) { a.unbind?.(); a.el.srcObject = null; audioEls.delete(id); }
-      const host = others.find((p) => p.userId === "admin_host") || others[0];
-      studio.style.setProperty("--level", Math.min(1, host?.audioLevel || 0).toFixed(2));
-    });
-  } catch (e) {
-    // The contest is playable without the voice; one tap tries again.
-    console.warn("audio", e);
-    joinedTo = "failed:" + s.channel;
-    soundLabel("soundOff");
-    document.getElementById("s-sound").onclick = () => { joinedTo = null; unlockAudio(); sound(); };
-  } finally { joining = false; }
-}
-
-// The browser refused to play without a tap: ask for one.
-function blocked(a) {
-  soundLabel("soundOff");
-  document.getElementById("s-sound").onclick = () => { for (const x of audioEls.values()) x.el.play().catch(() => {}); a.play().then(() => soundLabel(null)).catch(() => {}); };
-}
-
-function hush() {
-  for (const a of audioEls.values()) { a.unbind?.(); a.el.srcObject = null; }
-  audioEls.clear();
-  rtc?.leave().catch(() => {});
-  rtcClient?.disconnectUser?.()?.catch?.(() => {});
-  rtc = rtcClient = joinedTo = null;
-  soundLabel(null);
-}
+const voice = new Voice({
+  sdk: STREAM_SDK,
+  say: (k) => soundLabel(k && { back: "soundBack", tap: "soundOff" }[k]),
+  level: (v) => studio.style.setProperty("--level", v.toFixed(2)),
+});
+// The contest is playable without the voice, which comes back by itself.
+function sound(s) { if (inside) voice.start(s.channel, s.key); }
+function hush() { voice.stop(); }
 addEventListener("pagehide", hush);
 
 let lamp = null;
