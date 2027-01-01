@@ -118,3 +118,32 @@ video.post-media { background: #000; object-fit: contain; }
 .look { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: #000; overflow: auto; touch-action: pinch-zoom; }
 .look img { width: 100%; max-height: 100%; object-fit: contain; }
 .look .round { position: fixed; top: calc(env(safe-area-inset-top) + 10px); inset-inline-end: 12px; background: rgba(255, 255, 255, .18); color: #fff; }
+
+/* ---------- A book's comments and discussion ---------- */
+.book-talk { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 24px; }
+.book-talk button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; font-size: .95rem; }
+.book-talk button:active { transform: scale(.98); }
+.book-talk svg { flex: none; width: 21px; height: 21px; color: var(--red); }
+.talk.down { flex-direction: column; }
+.say2.wide { max-width: none; align-items: flex-start; }
+.say2.wide > div { flex: 1; min-width: 0; }
+.say2.wide .bub { width: fit-content; max-width: 100%; }
+.acts { display: flex; align-items: center; gap: 4px; padding-inline-start: 8px; color: var(--ink-2); }
+.acts time { margin-inline-end: auto; color: var(--ink-2); }
+.acts button { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 40px; justify-content: center; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-size: .84rem; font-weight: 600; }
+.acts svg { width: 18px; height: 18px; }
+.acts [aria-pressed="true"] { color: #a8811f; }
+.kids { min-height: 36px; padding-inline: 8px; font-size: .86rem; }
+.spoil { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; color: var(--ink-2); }
+.sorts { display: flex; gap: 8px; }
+.sorts button { min-height: 38px; padding: 4px 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .6); color: var(--ink-2); font: inherit; font-size: .88rem; font-weight: 600; }
+.sorts [aria-pressed="true"] { background: #fff; color: var(--red); }
+.ask { align-self: center; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 420px; gap: 10px; padding: 12px; text-align: center; }
+.ask h3, .ask p { margin: 0; }
+.ask p { color: var(--ink-2); }
+.ask [data-n] { min-height: 52px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; }
+.ask .right { background: var(--green); border-color: var(--green); color: #fff; }
+.ask .wrong { background: var(--red); border-color: var(--red); color: #fff; }
+/* The book page has back and refresh in its header, and Live has its own tab. */
+html:has(.book-talk) #nav-live { display: none; }
+@media (max-width: 360px) { html:has(.book-talk) .user-chip span:last-child { display: none; } }

@@ -4,39 +4,23 @@
 //  * comment         -> direct createDocument, author-only update/delete
 //  * react/vote/view -> the channel_notify function, as the app does
 
-import { CFG, api, getUser, getCatalog, getOwnedIds, installed, mountLayout, esc, toast, t, lang, ICON } from "/assets/app.js?v=20261231l";
+import { CFG, api, getUser, getCatalog, getOwnedIds, installed, mountLayout, esc, toast, t, lang, ICON } from "/assets/app.js?v=20261231m";
+import { I, docs, dm, dmy, face, hm, menu, poll, q, web } from "/assets/talk.js?v=20261231m";
 
 if (!installed) { location.replace("/"); await new Promise(() => {}); }
 mountLayout();
 document.title = `${t("channel")} — ${lang === "ar" ? "أحمر" : "Ahmar"}`;
 
 const NOTIFY = "/functions/6a9d6c26001d87a97bd7/executions";
-const EMOJIS = ["🍉", "🍓", "🥦", "👍", "👎"];
 const PAGE = 15, TALK = 100;
-const q = (method, attribute, values) => JSON.stringify({ method, ...(attribute && { attribute }), ...(values && { values }) });
-const docs = (col) => `/databases/${CFG.db}/collections/${col}/documents`;
 const $ = (id) => document.getElementById(id);
 const feed = $("feed"), params = new URLSearchParams(location.search);
-const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I = {
-  eye: svg('<path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
-  talk: svg('<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12z"/>'),
-  share: svg('<path d="M12 15V3M8 6.500 12 3l4 3.500M6 11H5v10h14V11h-1"/>'),
-  go: svg('<path d="m9 5 7 7-7 7"/>'),
-  gold: '<svg class="gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1.500 2.800 2.300 3.600-.3.900 3.500 3 2-1.300 3.400 1.300 3.400-3 2-.9 3.500-3.600-.3L12 23.300 9.200 21l-3.600.3-.9-3.500-3-2L3 12.400 1.700 9l3-2 .9-3.500 3.600.3z"/><path d="m7.800 12.300 2.900 2.900 5.500-5.700" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-};
-const locale = lang === "ar" ? "ar-DZ-u-nu-latn" : lang === "fr" ? "fr-FR" : "en-GB";
-const hm = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
-const dm = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" });
-const dmy = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
 const dayName = (at) => {
   const d = new Date(at), ago = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000);
   return ago === 0 ? t("today") : ago === 1 ? t("yesterday") : (d.getFullYear() === new Date().getFullYear() ? dm : dmy).format(d);
 };
 const compact = (n) => (n < 1000 ? String(n) : n < 1e6 ? `${(n / 1000).toFixed(n < 10000 ? 1 : 0)}K` : `${(n / 1e6).toFixed(1)}M`);
-const web = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
 const counts = (raw) => { try { const o = typeof raw === "string" ? JSON.parse(raw || "{}") : raw || {}; return Object.fromEntries(Object.entries(o).filter(([, n]) => Number(n) > 0)); } catch { return {}; } };
-const face = (name, url) => `<span class="face">${web(url) ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc((name || "?").trim()[0] || "?")}</span>`;
 
 const user = await getUser();
 const uid = user?.$id || "";
@@ -50,14 +34,6 @@ async function ask(body, wait = true) {
     if (!wait) return {};
     const out = JSON.parse(e.responseBody || "{}");
     return out.success ? out : null;
-  } catch { return null; }
-}
-/** Signed out and identical for everyone in the same few seconds, so the edge answers a crowd. */
-async function poll(col, queries, seconds) {
-  const qs = queries.map((x) => "queries[]=" + encodeURIComponent(x)).join("&");
-  try {
-    const r = await fetch(`${CFG.endpoint}${docs(col)}?${qs}&t=${Math.floor(Date.now() / (seconds * 1000))}`, { credentials: "omit", headers: { "X-Appwrite-Project": CFG.project, "X-Appwrite-Response-Format": "1.8.0" } });
-    return r.ok ? (await r.json()).documents : null;
   } catch { return null; }
 }
 
@@ -280,18 +256,6 @@ async function vote(p, i) {
   refresh(p);
 }
 
-/** The small menu a tap opens: the five reactions, and what may be done. */
-function menu(y, mine, onEmoji, acts = []) {
-  const veil = document.createElement("div"), box = document.createElement("div");
-  veil.className = "veil"; box.className = "menu"; box.setAttribute("role", "dialog");
-  box.innerHTML = `<div class="emojis">${EMOJIS.map((e) => `<button aria-pressed="${e === mine}">${e}</button>`).join("")}</div>${acts.map(([name, , bad]) => `<button class="act${bad ? " bad" : ""}">${esc(name)}</button>`).join("")}`;
-  const close = () => { veil.remove(); box.remove(); };
-  veil.onclick = close;
-  box.querySelectorAll(".emojis button").forEach((b, i) => { b.onclick = () => { close(); onEmoji(EMOJIS[i]); }; });
-  box.querySelectorAll(".act").forEach((b, i) => { b.onclick = () => { close(); acts[i][1](); }; });
-  document.body.append(veil, box);
-  box.style.top = Math.max(60, Math.min(y - box.offsetHeight - 14, innerHeight - box.offsetHeight - 40)) + "px";
-}
 function look(src) {
   const el = document.createElement("div");
   el.className = "look";
