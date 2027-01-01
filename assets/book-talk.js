@@ -7,8 +7,8 @@
 // Who wrote a document is read from its permissions: older ones carry an
 // e-mail as `userId`, which is never asked for here.
 
-import { CFG, api, getUser, getOwnedIds, esc, toast, t, lang, ICON } from "/assets/app.js?v=20261231m";
-import { I, docs, dm, dmy, face, hm, menu, poll, q, svg } from "/assets/talk.js?v=20261231m";
+import { CFG, api, getUser, getOwnedIds, esc, toast, t, lang, ICON, tellReplies } from "/assets/app.js?v=20270101a";
+import { I, docs, dm, dmy, face, hm, menu, poll, q, svg } from "/assets/talk.js?v=20270101a";
 
 const HANDLER = "/functions/698a951e003620e11149/executions", NOTIFY = "/functions/697edb4e0018e9151f1b/executions";
 const FRUIT = ["🍉", "🍓", "🥦"], STEP = 20, PAGE = 50, TRIES = 2, WAIT_H = 15;
@@ -33,7 +33,7 @@ async function call(fn, body, wait = true) {
   return out;
 }
 
-let book, sheet = null, timer = 0;
+let book, sheet = null, timer = 0, focus = ""; // focus: the reply a notification is about
 
 /** The two buttons of the app's book page, with their counts. */
 export function mountTalk(b, box) {
@@ -46,7 +46,7 @@ export function mountTalk(b, box) {
   $("bt-d").onclick = () => open("talks");
   counts();
   const u = new URL(location.href), want = u.searchParams.get("talk");
-  if (want) { u.searchParams.delete("talk"); history.replaceState(null, "", u); css.onload = () => open(want === "talks" ? "talks" : "comments"); }
+  if (want) { focus = u.searchParams.get("c") || ""; u.searchParams.delete("talk"); u.searchParams.delete("c"); history.replaceState(null, "", u); css.onload = () => open(want === "talks" ? "talks" : "comments"); }
 }
 function counts() {
   for (const [id, col, name] of [["bt-c", "book_comments", "comments"], ["bt-d", "book_discussions", "btTalks"]])
@@ -86,6 +86,14 @@ function fit() {
 }
 visualViewport?.addEventListener("resize", fit);
 visualViewport?.addEventListener("scroll", fit);
+
+/** Once, when the list is first drawn: the reply that was announced. */
+function showFocus() {
+  const c = focus && $("talk")?.querySelector(`[data-c="${CSS.escape(focus)}"]`);
+  focus = "";
+  c?.scrollIntoView({ block: "center" });
+  c?.querySelector(".bub").classList.add("flash");
+}
 
 const textOf = (d) => d.commentText ?? d.messageText ?? "";
 const nameOf = (d) => (d.isAdmin && d.adminPersonaName) || d.userName || "—";
@@ -183,7 +191,10 @@ async function startComments() {
     }
   } catch { if (sheet === me) failed(() => { me.list = []; startComments(); }); return; }
   if (sheet !== me) return;
+  const told = me.list.find((c) => c.$id === focus);
+  if (told) { me.shown = 1000; me.openIds.add(told.parentCommentId || told.$id); me.seen.add(told.$id); }
   drawComments();
+  showFocus();
   watch("book_comments", C_FIELDS, ["commentText", "starCount", "starred_user_ids", "isPinned", "isEdited"]);
 }
 const starred = (c) => !!uid && (c.starred_user_ids || []).includes(uid);
@@ -251,6 +262,7 @@ async function postComment(me, text, reply) {
     const to = reply && writer(reply);
     // The phone of the person answered, as the app does.
     if (to && to !== uid) call(NOTIFY, { user_id: to, is_email: false, title: "💬 رد جديد", body: `${name} رد على تعليقك: ${text.length > 100 ? text.slice(0, 100) + "…" : text}`, data: { type: "book_comment_reply", comment_id: comment.$id, book_id: book.id, from_user_id: uid, from_user_name: name }, create_notification_doc: false }, false).catch(() => {});
+    if (to && to !== uid) tellReplies(); // and an iPhone with this store
   } finally { me.list = me.list.filter((x) => x !== local); }
 }
 
@@ -272,6 +284,7 @@ async function startTalks() {
     await loadTalks();
   } catch { if (sheet === me) failed(startTalks); return; }
   if (sheet !== me) return;
+  showFocus();
   drawWriter();
   watch("book_discussions", D_FIELDS, ["messageText", "isEdited"], loadReacts);
 }
@@ -353,6 +366,7 @@ async function postMessage(me, text, reply) {
     data.isOwner = book.price > 0 && (await getOwnedIds(user)).has(book.id);
     me.list.push(await api(docs("book_discussions"), { method: "POST", body: { documentId: "unique()", data } }));
     me.total++;
+    if (reply) tellReplies();
   } finally { me.list = me.list.filter((x) => x !== local); }
 }
 

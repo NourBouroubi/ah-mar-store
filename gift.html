@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>هدية من أحمر</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fbf6ec">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://backend.ah-mar.app" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=20270101a">
+</head>
+<body>
+  <header id="top"></header>
+  <main class="wrap" id="main"><div class="panel"><div class="spinner" style="margin:24px auto"></div></div></main>
+  <footer id="foot"></footer>
+  <script type="module">
+    // A gift, opened from its notification. claim_gift decides whose it is.
+    import { mountLayout, api, getUser, coverUrl, readUrl, bookUrl, onIphone, esc, t } from "/assets/app.js?v=20270101a";
+    const main = document.getElementById("main"), token = new URLSearchParams(location.search).get("t") || "";
+    mountLayout();
+    const user = await getUser();
+    async function ask(action) {
+      const x = await api("/functions/claim_gift/executions", { method: "POST", body: { async: false, method: "POST", path: "/", body: JSON.stringify({ action, token }) } });
+      return JSON.parse(x.responseBody || "{}");
+    }
+    function draw(g, note = "", mine = false) {
+      main.innerHTML = `<div class="panel" style="text-align:center">
+        ${g.book_cover ? `<img src="${coverUrl(g.book_cover, 360)}" alt="" width="150" style="margin:0 auto;border-radius:8px">` : ""}
+        <h1>${t(g.status === "claimed" ? (mine ? "giftMine" : "giftOpened") : "giftFor")}</h1>
+        <p><b dir="auto">${esc(g.book_title)}</b>${g.sender_name ? `<br>${t("giftFrom")} <bdi>${esc(g.sender_name)}</bdi>` : ""}</p>
+        ${g.message ? `<p dir="auto">${esc(g.message)}</p>` : ""}
+        ${mine ? `<a class="btn btn-primary btn-block" href="${onIphone ? readUrl(g.book_id) : bookUrl(g.book_id)}">${t("readNow")}</a>`
+          : g.status === "claimed" ? "" : user ? `<button class="btn btn-primary btn-block" id="go">${t("giftOpen")}</button>`
+          : `<a class="btn btn-primary btn-block" href="/account.html?next=${encodeURIComponent("/gift.html?t=" + encodeURIComponent(token))}">${t("giftSignIn")}</a>`}
+        <p class="error" role="status">${note}</p></div>`;
+      const go = document.getElementById("go");
+      if (go) go.onclick = async () => {
+        go.disabled = true;
+        try {
+          const r = await ask("claim");
+          if (r.success) draw({ ...r.gift, status: "claimed" }, "", true);
+          else draw(r.gift || g, t(r.error === "wrong_recipient" || r.error === "already_claimed" ? "giftOther" : "tryAgain"));
+        } catch { draw(g, t("tryAgain")); }
+      };
+    }
+    try {
+      const r = await ask("preview");
+      if (r.success) draw(r.gift);
+      else main.innerHTML = `<div class="panel"><p>${t("giftNone")}</p></div>`;
+    } catch { main.innerHTML = `<div class="panel"><p>${t("tryAgain")}</p></div>`; }
+  </script>
+</body>
+</html>

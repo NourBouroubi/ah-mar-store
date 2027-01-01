@@ -344,7 +344,7 @@ main { flex: 1; }
 /* On a phone the language is a small button, so that everything in the header fits. */
 .lang-pick b, .slim, #nav-user[hidden] { display: none; }
 @media (max-width: 520px) {
-  .lang-pick { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+  .lang-pick { position: relative; overflow: hidden; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
   .lang-pick b { display: block; font-size: .9rem; }
   .top .lang-pick select { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; padding: 0; opacity: 0; font-size: 16px; }
   .lang-pick:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }

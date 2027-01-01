@@ -7,7 +7,7 @@
 //  * reaction  -> atomic increment on live_reaction_counts
 //  * presence  -> heartbeat upsert in live_presence (doc id = user id)
 
-import { CFG, api, getUser, getCatalog, getOwnedIds, signInWithGoogle, onIphone, esc, toast, t, lang } from "/assets/app.js?v=20261231m";
+import { CFG, api, getUser, getCatalog, getOwnedIds, signInWithGoogle, onIphone, esc, toast, t, lang } from "/assets/app.js?v=20270101a";
 
 // iPhone readers mostly come with their Apple account, which only the account page offers.
 const signIn = () => { if (onIphone) location.href = "/account.html?next=" + encodeURIComponent(location.pathname + location.search); else signInWithGoogle(location.href); };
@@ -72,7 +72,7 @@ function streamCard(s) {
 }
 
 async function renderList() {
-  root.innerHTML = `<div class="lib-head"><h1>${t("liveTitle")}</h1></div><div class="live-grid" id="lg"><div class="empty"><span class="spinner"></span></div></div>`;
+  root.innerHTML = `<div class="lib-head"><h1>${t("liveTitle")}</h1></div><div id="quiz-next"></div><div class="live-grid" id="lg"><div class="empty"><span class="spinner"></span></div></div>`;
   const grid = document.getElementById("lg");
   const draw = async () => {
     try {
@@ -82,6 +82,7 @@ async function renderList() {
       if (!grid.querySelector(".live-card")) grid.innerHTML = `<div class="empty">${t("liveError")}</div>`;
     }
   };
+  if (document.getElementById("tabs")) nextQuiz();
   await draw();
   setInterval(() => { if (!document.hidden) draw(); }, 15000);
 }
@@ -89,6 +90,14 @@ async function renderList() {
 /* ------------------------------------------------------------------ */
 /* Comments                                                              */
 /* ------------------------------------------------------------------ */
+
+/** As on the app's live tab: when the next contest is. On air, the bar below says so. */
+async function nextQuiz() {
+  const n = await fetch(CFG.endpoint.replace(/\/v1$/, "/quiz/now")).then((r) => r.json()).catch(() => null);
+  if (!n || n.live) return;
+  const at = n.next && new Intl.DateTimeFormat(lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : "en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(n.next.startsAt));
+  document.getElementById("quiz-next").innerHTML = `<a class="quiz-next" href="/quiz.html"><b dir="auto">${esc(n.next?.title || t("quiz"))}</b>${esc(at || t("quizSoon"))}</a>`;
+}
 
 const comments = new Map(); // id -> comment
 let blocked = new Set();

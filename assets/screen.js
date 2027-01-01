@@ -4,9 +4,9 @@
 // with the broadcast itself).
 // It draws the state every visitor of the contest page is sent.
 
-import { CFG, esc } from "/assets/app.js?v=20261231m";
+import { CFG, esc } from "/assets/app.js?v=20270101a";
 import { crowds, lamps, score, clashScore, fives, championSide } from "/assets/duel.js?v=20261225e";
-import { Film } from "/assets/ads.js?v=20261230a";
+import { Film } from "/assets/ads.js?v=20270101a";
 import { Arena, fruit, loadSounds, playSound } from "/assets/arena.js?v=20261225e";
 
 const BASE = CFG.endpoint.replace(/\/v1$/, "/quiz");

@@ -2,7 +2,7 @@
 // No framework, no SDK: a few REST calls to the same Appwrite project the app
 // uses, so the account, the library and the payments are all shared.
 
-import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20261231m";
+import { t, lang, LANGS, setLang, applyStatic, onIphone } from "/assets/i18n.js?v=20270101a";
 export { t, lang, onIphone };
 
 // Added to the Home Screen and opened from there. Only iPhone and iPad have
@@ -137,6 +137,12 @@ export async function verifyEmailCode(userId, secret) {
 }
 
 export async function signOut() {
+  // First, while the session still counts: this phone stops hearing the account's own news.
+  const push = JSON.parse(store(PUSH_KEY) || "null");
+  if (push) {
+    store(PUSH_KEY, null);
+    await Promise.race([tellPush({ action: "web_push_off", token: push.token }).catch(() => {}), new Promise((ok) => setTimeout(ok, 6000))]);
+  }
   try { await api("/account/sessions/current", { method: "DELETE" }); } catch {}
   store(FALLBACK_KEY, null);
   userPromise = Promise.resolve(null);
@@ -227,6 +233,12 @@ const PUSH_KEY = "ahmar_push";
 export const canPush = () => installed && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
 export const pushState = () => (!canPush() ? "none" : Notification.permission);
 
+async function tellPush(body, wait = true) {
+  const exec = await api("/functions/6a9d6c26001d87a97bd7/executions", { method: "POST", body: { async: !wait, method: "POST", path: "/", body: JSON.stringify(body) } });
+  if (wait && !JSON.parse(exec.responseBody || "{}").success) throw new Error("push");
+}
+/** A reply was just written: whoever it answers is told now, not at the next look. */
+export const tellReplies = () => tellPush({ action: "replies" }, false).catch(() => {});
 async function joinPush() {
   const reg = await navigator.serviceWorker.register("/sw.js");
   await navigator.serviceWorker.ready;
@@ -234,10 +246,11 @@ async function joinPush() {
   const [{ initializeApp, getApps }, { getMessaging, getToken }] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-messaging.js")]);
   const token = await getToken(getMessaging(getApps()[0] || initializeApp(FIREBASE)), { serviceWorkerRegistration: reg });
   const old = JSON.parse(store(PUSH_KEY) || "null");
-  if (old?.v === 2 && old.token === token && Date.now() - old.at < 7 * 86400000) return;
-  const exec = await api("/functions/6a9d6c26001d87a97bd7/executions", { method: "POST", body: { async: false, method: "POST", path: "/", body: JSON.stringify({ action: "web_push", token }) } });
-  if (!JSON.parse(exec.responseBody || "{}").success) throw new Error("push");
-  store(PUSH_KEY, JSON.stringify({ v: 2, token, at: Date.now() }));
+  // The account counts too: replies and gifts go to the phone of whoever is signed in.
+  const uid = (await getUser())?.$id;
+  if (!uid || (old?.v === 3 && old.token === token && old.uid === uid && Date.now() - old.at < 7 * 86400000)) return;
+  await tellPush({ action: "web_push", token });
+  store(PUSH_KEY, JSON.stringify({ v: 3, token, uid, at: Date.now() }));
 }
 /** Straight from a tap: Safari asks for permission only then. */
 export async function askPush() {
@@ -277,7 +290,14 @@ export function offerPush(box) {
     catch { toast(t("pushFail")); go.disabled = false; }
   };
 }
-function keepPush() { if (pushState() === "granted") joinPush().catch(() => {}); }
+function keepPush() {
+  if (pushState() === "granted") joinPush().catch(() => {});
+  // Replies written in the app are looked for now and then, by whoever has the store open.
+  const KEY = "ahmar_replies_at";
+  if (Date.now() - Number(store(KEY) || 0) > 600000) { store(KEY, String(Date.now())); tellReplies(); }
+}
+/** The number on the icon is for what came while the store was closed. */
+function clearBadge() { if (!document.hidden) navigator.clearAppBadge?.().catch(() => {}); }
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                              */
@@ -352,6 +372,15 @@ export const ICON = {
   google: '<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>',
 };
 
+let quizEnds = 0; // by this phone's clock; 0 while no countdown runs
+function quizEntry() {
+  const el = document.getElementById("tab-entry");
+  if (!el) return;
+  const s = Math.ceil(Math.max(0, quizEnds - Date.now()) / 1000);
+  const now = !quizEnds ? t("quizEntryOpen") : s ? `${t("quizEntryEnds")} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : t("quizEntryOver");
+  if (el.textContent !== now) el.textContent = now;
+}
+
 /** A dot on the channel tab when a post is newer than the last one seen there. */
 function channelDot() {
   const tab = document.getElementById("tab-channel");
@@ -416,10 +445,11 @@ export async function mountLayout() {
       if (/^\/((index|account|book|live|quiz|channel)\.html)?$/.test(from) && from !== location.pathname && history.length > 1) history.back(); else location.href = "/";
     };
     document.getElementById("lang").onchange = (e) => setLang(e.target.value);
-    if (installed) askPushFirst();
+    if (installed) { askPushFirst(); clearBadge(); document.addEventListener("visibilitychange", clearBadge); }
     getUser().then((user) => {
       if (!user) return;
       if (installed) keepPush();
+      if (installed && document.getElementById("tabs")) import("/assets/bell.js" + new URL(import.meta.url).search).then((m) => m.mountBell(user)).catch(() => {});
       const nav = document.getElementById("nav-user");
       const name = user.name || user.email || t("myAccount");
       nav.outerHTML = `<a class="user-chip" href="/account.html" title="${esc(t("myLibrary"))}"><span class="avatar">${esc(name.trim()[0] || "?")}</span><span>${esc(name)}</span></a>`;
@@ -430,12 +460,23 @@ export async function mountLayout() {
     query: { queries: [q("equal", "status", ["live"]), JSON.stringify({ method: "limit", values: [1] })] },
   }).then((r) => { if (r.total > 0) { document.getElementById("nav-live")?.classList.add("on"); document.getElementById("tab-live")?.classList.add("dot"); } }).catch(() => {});
   // The contest appears in the header only while one is on air or announced.
-  fetch(CFG.endpoint.replace(/\/v1$/, "/quiz/now")).then((r) => (r.ok ? r.json() : null)).then((n) => {
-    if (!n?.live && !n?.next) return;
+  const lookQuiz = () => fetch(CFG.endpoint.replace(/\/v1$/, "/quiz/now")).then((r) => (r.ok ? r.json() : null)).then((n) => {
+    if (!n) return;
     const a = document.getElementById("nav-quiz"), bar = document.getElementById("tab-quiz");
-    if (a) { a.hidden = false; a.classList.toggle("on", !!n.live); }
-    if (bar && n.live) { bar.innerHTML = `<span>${t("quizOnAir")}</span><span>${t("quizJoin")}</span>`; bar.hidden = false; }
+    if (a) { a.hidden = !n.live && !n.next; a.classList.toggle("on", !!n.live); }
+    if (!bar) return;
+    quizEnds = n.live?.entryAt ? n.live.entryAt - n.now + Date.now() : 0;
+    bar.hidden = !n.live;
+    if (n.live && !bar.firstChild) bar.innerHTML = `<span>${t("quizOnAir")}<small id="tab-entry"></small></span><span>${t("quizJoin")}</span>`;
+    quizEntry();
   }).catch(() => {});
+  lookQuiz();
+  // Like the app: the bar comes up by itself when a contest begins, and counts down the entry.
+  if (document.getElementById("tab-quiz")) {
+    setInterval(() => { if (!document.hidden) lookQuiz(); }, 15000);
+    setInterval(quizEntry, 500);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) lookQuiz(); });
+  }
   if (document.getElementById("tab-channel")) channelDot();
   if (installed) keepCurrent();
   const foot = document.getElementById("foot");

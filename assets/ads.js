@@ -67,6 +67,15 @@ export class Film {
     }
   }
 
+  /** Back from the lock screen: the film goes on from where everyone else is. */
+  resume() {
+    const at = Number(this.key.split("@")[1] || 0), v = this.video, gone = (this.now() - at) / 1000;
+    if (!at || gone < 0 || this.box.hidden) return;
+    if (v.duration && gone >= v.duration) return this.stop();
+    if (Math.abs(v.currentTime - gone) > 1.5) v.currentTime = gone;
+    if (v.paused) v.play().catch(() => {});
+  }
+
   stop() {
     this.box.hidden = true;
     if (this.button) this.button.hidden = true;

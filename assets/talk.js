@@ -1,7 +1,7 @@
 // What the channel and the books' own conversations share: reading the
 // collections, a face, the dates, the icons and the small menu.
 
-import { CFG, esc, t, lang } from "/assets/app.js?v=20261231m";
+import { CFG, esc, t, lang } from "/assets/app.js?v=20270101a";
 
 export const EMOJIS = ["🍉", "🍓", "🥦", "👍", "👎"];
 export const q = (method, attribute, values) => JSON.stringify({ method, ...(attribute && { attribute }), ...(values && { values }) });

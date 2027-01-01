@@ -7,9 +7,9 @@
 // right, how many points. This page only draws the last state it was sent, so
 // a reload or a dropped connection lands exactly where everyone else is.
 
-import { CFG, api, getUser, coverUrl, openInAppUrl, signInWithGoogle, pushState, esc, toast, ICON, t, lang } from "/assets/app.js?v=20261231m";
+import { CFG, api, getUser, coverUrl, openInAppUrl, signInWithGoogle, pushState, esc, toast, ICON, t, lang } from "/assets/app.js?v=20270101a";
 import { crowds, lamps, score, clashScore, fives, championSide } from "/assets/duel.js?v=20261225e";
-import { Film } from "/assets/ads.js?v=20261230a";
+import { Film } from "/assets/ads.js?v=20270101a";
 import { Arena, fruit, loadSounds, playSound } from "/assets/arena.js?v=20261225e";
 
 const BASE = CFG.endpoint.replace(/\/v1$/, "/quiz");
@@ -424,6 +424,7 @@ function exit() {
   ws = null;
   hush();
   film.stop();
+  try { if (navigator.audioSession) navigator.audioSession.type = "auto"; } catch {}
   lamp?.release().catch(() => {});
   lamp = null;
   renderHub();
@@ -502,7 +503,19 @@ function again() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden || !inside) return;
   wake();
-  if (!ws || ws.readyState > 1) { clearTimeout(retryTimer); retry = 0; connect(); }
+  // The phone also stopped the sounds, the voice and the film.
+  unlockAudio();
+  for (const a of audioEls.values()) a.el.play().catch(() => blocked(a.el));
+  film.resume();
+  if (!ws || ws.readyState > 1) { clearTimeout(retryTimer); retry = 0; connect(); return; }
+  // It may only look alive: no answer in 2 seconds means a new one.
+  const asked = performance.now(), was = ws;
+  send({ t: "ping", at: Date.now() });
+  setTimeout(() => {
+    if (!inside || ws !== was || heardAt >= asked) return;
+    was.onclose = null; was.close();
+    clearTimeout(retryTimer); connect();
+  }, 2000);
 });
 
 function hear(m) {
@@ -1163,7 +1176,9 @@ let joinedTo = null, joining = false, rtc = null, rtcClient = null, audioCtx = n
 const audioEls = new Map();
 
 function unlockAudio() {
-  try { audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
+  // Heard with the phone's side switch on silent too, like the app. iPhone only.
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+  try { audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume().catch(() => {}); } catch {}
 }
 
 function soundLabel(k) {

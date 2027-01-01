@@ -4,8 +4,8 @@
 //  * comment         -> direct createDocument, author-only update/delete
 //  * react/vote/view -> the channel_notify function, as the app does
 
-import { CFG, api, getUser, getCatalog, getOwnedIds, installed, mountLayout, esc, toast, t, lang, ICON } from "/assets/app.js?v=20261231m";
-import { I, docs, dm, dmy, face, hm, menu, poll, q, web } from "/assets/talk.js?v=20261231m";
+import { CFG, api, getUser, getCatalog, getOwnedIds, installed, mountLayout, esc, toast, t, lang, ICON } from "/assets/app.js?v=20270101a";
+import { I, docs, dm, dmy, face, hm, menu, poll, q, web } from "/assets/talk.js?v=20270101a";
 
 if (!installed) { location.replace("/"); await new Promise(() => {}); }
 mountLayout();
